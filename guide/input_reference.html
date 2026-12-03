@@ -190,6 +190,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../theory/populations.html#route-2-the-cell-s-level-distribution">Route 2: the cell’s level distribution</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#distribution-file">Distribution file</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#mapping-and-normalisation">Mapping and normalisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#half-integer-j-levels-from-the-dsmc-ladder">Half-integer J levels from the DSMC ladder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#bound-limit">Bound limit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#missing-levels-zero-or-boltzmannfill">Missing levels: <code class="docutils literal notranslate"><span class="pre">zero</span></code> or <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#diagnostics-of-the-fill">Diagnostics of the fill</a></li>
@@ -890,6 +891,31 @@ distribution: <code class="docutils literal notranslate"><span class="pre">zero<
 temperature of the cell state; levels the DSMC ladder carries but
 that received no parcel keep 0 when the file has a <code class="docutils literal notranslate"><span class="pre">coverage</span></code>
 entry). Any other value: FatalIOError.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code>: the populations of a homonuclear diatomic hold no
+nuclear-spin weight and the lines keep the alternation factor (as
+for Boltzmann populations); refused when the DSMC level weights of
+the file hold the alternation (parity build of dsmcFoam).
+<code class="docutils literal notranslate"><span class="pre">inPopulations</span></code>: the <span class="math notranslate nohighlight">\((v,J)\)</span> populations already hold the
+ortho/para ratio (DSMC H<sub>2</sub>); the factor is divided out of
+each <span class="math notranslate nohighlight">\(\Lambda = 0\)</span> level of a line. Any other value:
+FatalIOError.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code></p></td>
+<td><p>Levels of half-integer <span class="math notranslate nohighlight">\(J\)</span> (band types 1-6 of the doublet
+and quartet states: N<sub>2</sub><sup>+</sup>, NO): <code class="docutils literal notranslate"><span class="pre">fromLadder</span></code>
+takes their population from the DSMC entries
+<span class="math notranslate nohighlight">\(N = |J-S|, \dots, J+S\)</span> of the same (state, <span class="math notranslate nohighlight">\(v\)</span>)
+(<a class="reference internal" href="../theory/populations.html"><span class="doc">Level populations</span></a>); <code class="docutils literal notranslate"><span class="pre">byKey</span></code> matches them by their key,
+for a file written per spectroscopic level. Any other value:
+FatalIOError.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>

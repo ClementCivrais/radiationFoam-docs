@@ -287,6 +287,29 @@ rotational temperatures, from the cell state.
        that received no parcel keep 0 when the file has a ``coverage``
        entry). Any other value: FatalIOError.
      - ``cellDistribution.C``
+   * - ``nuclearSpinWeights``
+     - word
+     - ``inLines``
+     - ``inLines``: the populations of a homonuclear diatomic hold no
+       nuclear-spin weight and the lines keep the alternation factor (as
+       for Boltzmann populations); refused when the DSMC level weights of
+       the file hold the alternation (parity build of dsmcFoam).
+       ``inPopulations``: the :math:`(v,J)` populations already hold the
+       ortho/para ratio (DSMC H\ :sub:`2`); the factor is divided out of
+       each :math:`\Lambda = 0` level of a line. Any other value:
+       FatalIOError.
+     - ``cellDistribution.C``
+   * - ``halfIntegerLevels``
+     - word
+     - ``fromLadder``
+     - Levels of half-integer :math:`J` (band types 1-6 of the doublet
+       and quartet states: N\ :sub:`2`\ :sup:`+`, NO): ``fromLadder``
+       takes their population from the DSMC entries
+       :math:`N = |J-S|, \dots, J+S` of the same (state, :math:`v`)
+       (:doc:`/theory/populations`); ``byKey`` matches them by their key,
+       for a file written per spectroscopic level. Any other value:
+       FatalIOError.
+     - ``cellDistribution.C``
    * - ``fillReport``
      - fileName
      - ``"<case>/postProcessing/radiationFoam/cellDistributionFill.csv"``

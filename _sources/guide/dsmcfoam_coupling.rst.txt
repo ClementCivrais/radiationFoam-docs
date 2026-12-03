@@ -216,6 +216,16 @@ ladders), the split is :math:`n_i=N g_i/g_D`: the same population per state
 over the whole DSMC level. The population left on states without a
 spectroscopic level is reported in the log.
 
+**Half-integer J.** The DSMC ladder of a doublet or quartet state
+(N\ :sub:`2`\ :sup:`+`, NO) counts the rotational quantum number
+:math:`N`; the levels of the band types 1-6 are labelled by half-integer
+:math:`J`. With ``halfIntegerLevels fromLadder`` (default) such a level
+takes its population from the entries :math:`N = |J-S|, \dots, J+S` of
+the same (state, :math:`v`), the same population per state over each
+DSMC level (:doc:`/theory/populations`); ``byKey`` matches it by its key
+instead, for a file written per spectroscopic level. Two entries with one
+(state, :math:`v`, :math:`J`) are a fatal error.
+
 **Levels the DSMC does not carry.** Levels of the transition data with no
 entry get :math:`n_i=0` (``missingLevels zero``, default) or a Boltzmann
 population at the species electronic temperature of the cell

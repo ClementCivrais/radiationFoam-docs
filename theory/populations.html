@@ -190,6 +190,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#route-2-the-cell-s-level-distribution">Route 2: the cell’s level distribution</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#distribution-file">Distribution file</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#mapping-and-normalisation">Mapping and normalisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#half-integer-j-levels-from-the-dsmc-ladder">Half-integer J levels from the DSMC ladder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#bound-limit">Bound limit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#missing-levels-zero-or-boltzmannfill">Missing levels: <code class="docutils literal notranslate"><span class="pre">zero</span></code> or <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#diagnostics-of-the-fill">Diagnostics of the fill</a></li>
@@ -755,18 +756,29 @@ weight of the level (<a class="reference internal" href="diatomic_bands.html"><s
 of the populations is <span class="math notranslate nohighlight">\(B_v J(J+1)\)</span> only (no centrifugal or
 spin-splitting terms, which the line positions do include).</p>
 <p>The partition function is summed over <strong>all</strong> electronic states of the
-molecule file, with the rotational sum in closed form:</p>
+molecule file, with the rotational sum over the bound <span class="math notranslate nohighlight">\(J\)</span>
+(<code class="docutils literal notranslate"><span class="pre">diatomicPartitionFunction.H</span></code>):</p>
 <div class="math notranslate nohighlight">
 \[Q = \sum_s g_{e,s}\,
     \exp\!\left[\min\!\left(700, -\frac{T_{e,s}}{k_B T_{\mathrm{el}}}\right)\right]
     \sum_{v=0,1,\dots}
     \exp\!\left(-\frac{G_s(v)}{k_B T_{\mathrm{vib}}}\right)
-    \frac{k_B T_{\mathrm{rot}}}{B_s(v)}
-    \left[1 - \exp\!\left(\frac{G_s(v) - D_{0,s}}{k_B T_{\mathrm{rot}}}\right)\right].\]</div>
-<p>The <span class="math notranslate nohighlight">\(v\)</span>-sum stops at the first <span class="math notranslate nohighlight">\(v\)</span> with <span class="math notranslate nohighlight">\(G &gt; D_0\)</span> or
+    Q_{\mathrm{rot}}\!\left(B_s(v),\, D_{0,s} - G_s(v)\right),\]</div>
+<div class="math notranslate nohighlight">
+\[Q_{\mathrm{rot}}(B, D) = \sum_{J:\,B J(J+1) \le D} (2J+1)
+    \exp\!\left(-\frac{B J(J+1)}{k_B T_{\mathrm{rot}}}\right),\]</div>
+<p>summed term by term (the factors <span class="math notranslate nohighlight">\(\exp(-2a(J+1))\)</span>,
+<span class="math notranslate nohighlight">\(a = B/k_B T_{\mathrm{rot}}\)</span>, by recurrence) to the last bound
+<span class="math notranslate nohighlight">\(J\)</span> or a term below <span class="math notranslate nohighlight">\(10^{-17}\)</span> of the sum.
+The <span class="math notranslate nohighlight">\(v\)</span>-sum stops at the first <span class="math notranslate nohighlight">\(v\)</span> with <span class="math notranslate nohighlight">\(G &gt; D_0\)</span> or
 <span class="math notranslate nohighlight">\(G\)</span> below the previous <span class="math notranslate nohighlight">\(G\)</span>, and a term counts only if
-<span class="math notranslate nohighlight">\(B_s(v) &gt; 0\)</span>. The last factor truncates the rotational sum at the
-dissociation energy <span class="math notranslate nohighlight">\(D_{0,s}\)</span>. There is no symmetry number: the
+<span class="math notranslate nohighlight">\(B_s(v) &gt; 0\)</span>. Before 2026-12-02 the rotational sum was its integral
+<span class="math notranslate nohighlight">\((k_B T_{\mathrm{rot}}/B)\,[1 - \exp(-D/k_B T_{\mathrm{rot}})]\)</span>
+(the form of PICLas), which omits the end terms
+<span class="math notranslate nohighlight">\(1/3 + a/15 + \dots\)</span> (Mulholland 1928): every population was too
+large by about <span class="math notranslate nohighlight">\(1/(3 Q_{\mathrm{rot}})\)</span>, 9 % for H<sub>2</sub> at
+300 K and <span class="math notranslate nohighlight">\(10^{-4}\)</span> for N<sub>2</sub> at 10 000 K
+(<code class="docutils literal notranslate"><span class="pre">verification/robustness</span></code>). There is no symmetry number: the
 homonuclear spin statistics enter through the alternation factor of each
 line, whose mean is one (<a class="reference internal" href="diatomic_bands.html"><span class="doc">Diatomic band systems, line by line</span></a>). The molecule
 files hold only the states of their bands plus the ground state, so
@@ -886,8 +898,42 @@ no entry (count and keys), and the diatomic entries that lie outside the
 level set of the data: an entry of a known electronic state whose
 <span class="math notranslate nohighlight">\((v,J)\)</span> is not among the levels of any line (the DSMC ladders hold
 <span class="math notranslate nohighlight">\(J = 0, \dots, J_{\max}\)</span> and more <span class="math notranslate nohighlight">\(v\)</span> than the line lists) is
-skipped and counted. Any other entry that matches no level, and a level
-covered by two entries, are fatal errors.</p>
+skipped and counted. Any other entry that matches no level, a level
+covered by two entries, and two diatomic entries with one (state,
+<span class="math notranslate nohighlight">\(v\)</span>, <span class="math notranslate nohighlight">\(J\)</span>) are fatal errors.</p>
+</section>
+<section id="half-integer-j-levels-from-the-dsmc-ladder">
+<h3>Half-integer J levels from the DSMC ladder<a class="headerlink" href="#half-integer-j-levels-from-the-dsmc-ladder" title="Link to this heading"></a></h3>
+<p>The DSMC ladder of a molecule counts the rotational quantum number
+<span class="math notranslate nohighlight">\(N\)</span> without spin: a DSMC level <span class="math notranslate nohighlight">\(N\)</span> of a state of spin
+<span class="math notranslate nohighlight">\(S\)</span> holds <span class="math notranslate nohighlight">\(g_D = g_\Lambda (2S+1)(2N+1)\)</span> states
+(<span class="math notranslate nohighlight">\(g_\Lambda = 2\)</span> for <span class="math notranslate nohighlight">\(\Lambda &gt; 0\)</span>, 1 for <span class="math notranslate nohighlight">\(\Sigma\)</span>),
+the spin components <span class="math notranslate nohighlight">\(J = |N-S|, \dots, N+S\)</span> with
+<span class="math notranslate nohighlight">\(g_\Lambda (2J+1)\)</span> states each. The levels of the band types 1-6
+of a state of half-integer <span class="math notranslate nohighlight">\(S\)</span> (N<sub>2</sub><sup>+</sup> X, A, B, C;
+NO X, A, B, C, D, E, B<span class="math notranslate nohighlight">\('\)</span>) are labelled by half-integer
+<span class="math notranslate nohighlight">\(J\)</span>. With <code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span> <span class="pre">fromLadder</span></code> (default) the states of
+one <span class="math notranslate nohighlight">\(J\)</span> hold</p>
+<div class="math notranslate nohighlight">
+\[P(J) = \sum_{N=|J-S|}^{J+S} N_D(N)\,\frac{2J+1}{(2S+1)(2N+1)},\]</div>
+<p>for a doublet <span class="math notranslate nohighlight">\((2J+1)\left[N_D(J-\tfrac12)/(4J) +
+N_D(J+\tfrac12)/(4J+4)\right]\)</span>, and a level <span class="math notranslate nohighlight">\(i\)</span> of that (state,
+<span class="math notranslate nohighlight">\(v\)</span>, <span class="math notranslate nohighlight">\(J\)</span>) takes</p>
+<div class="math notranslate nohighlight">
+\[n_i = P(J)\,\frac{g_i}{G(J)}, \qquad G(J) = g_\Lambda (2J+1)\,(\min(2S, 2J) + 1),\]</div>
+<p>the same population per state over each DSMC level (its nuclear-spin
+weight, common to its states, cancels). A missing entry contributes 0; a
+level is absent when none of its entries is given, and carried when one
+of them is in a coverage run. Before 2026-12-02 these levels were matched
+by their key (<code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span> <span class="pre">byKey</span></code>): a level keyed “2J/2” beside an
+integer ladder of the same state (NO X with the <span class="math notranslate nohighlight">\(\beta'\)</span> band, NO A
+and D with the 11000 Å bands, N<sub>2</sub><sup>+</sup> X with the first
+negative system) got nothing, so at 10 000 K the NO <span class="math notranslate nohighlight">\(\gamma\)</span>
+absorption of a DSMC distribution was 0.03 of the Boltzmann one and the
+N<sub>2</sub><sup>+</sup> Meinel absorption was gain. With <code class="docutils literal notranslate"><span class="pre">fromLadder</span></code> a
+Boltzmann DSMC ladder reproduces <code class="docutils literal notranslate"><span class="pre">boltzmannTemperatures</span></code> (Meinel
+<span class="math notranslate nohighlight">\(\kappa\)</span> +2.3e-4, NO <span class="math notranslate nohighlight">\(\gamma\)</span> <span class="math notranslate nohighlight">\(\kappa\)</span> -5.0e-3, the
+ladder holding no spin-orbit energy; <code class="docutils literal notranslate"><span class="pre">verification/robustness</span></code>).</p>
 </section>
 <section id="bound-limit">
 <h3>Bound limit<a class="headerlink" href="#bound-limit" title="Link to this heading"></a></h3>

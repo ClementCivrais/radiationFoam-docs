@@ -133,6 +133,22 @@ file written by the dsmcFoam function object
        get the Boltzmann population at the species :math:`T_{\mathrm{el}}`
        (levels the DSMC ladder does not carry only, when the file gives a
        coverage)
+   * - ``nuclearSpinWeights``
+     - word
+     - ``inLines``
+     - ``inLines``: the populations hold no nuclear-spin weight and the
+       lines keep the alternation factor; ``inPopulations``: the
+       :math:`(v,J)` populations already hold the ortho/para ratio (DSMC
+       H\ :sub:`2`), the factor is divided out of each
+       :math:`\Lambda = 0` level of a line
+   * - ``halfIntegerLevels``
+     - word
+     - ``fromLadder``
+     - ``fromLadder``: a level of half-integer :math:`J` (band types 1-6)
+       takes its population from the DSMC entries
+       :math:`N = |J-S|, \dots, J+S` (:doc:`/theory/populations`);
+       ``byKey``: matched by its key, for a file written per
+       spectroscopic level
    * - ``fillReport``
      - fileName
      - ``<case>/postProcessing/``
@@ -147,6 +163,8 @@ file written by the dsmcFoam function object
    cellDistributionCoeffs
    {
        missingLevels   boltzmannFill;
+       nuclearSpinWeights inLines;     // or inPopulations
+       halfIntegerLevels fromLadder;   // or byKey
        fillReport      "<case>/postProcessing/radiationFoam/cellDistributionFill.csv";
    }
 
@@ -181,7 +199,11 @@ Fatal errors: a radiating species absent from the distribution file; a
 diatomic entry that is not (state :math:`v` :math:`J`); an entry matching
 no level (except a diatomic entry of a known state whose :math:`(v,J)` has
 no line, which is skipped and counted); a level covered by two entries;
-``missingLevels`` other than ``zero`` or ``boltzmannFill``;
+two diatomic entries with one (state, :math:`v`, :math:`J`);
+``nuclearSpinWeights inLines`` with DSMC level weights that hold the
+nuclear-spin alternation (parity build of dsmcFoam: it would be applied
+twice); ``missingLevels`` other than ``zero`` or ``boltzmannFill``;
+``halfIntegerLevels`` other than ``fromLadder`` or ``byKey``;
 ``boltzmannFill`` with :math:`T_{\mathrm{el}} < 10` K in the cell state.
 A distribution without a ``coverage`` entry with ``boltzmannFill`` gives a
 warning once per species (every absent level is then filled).

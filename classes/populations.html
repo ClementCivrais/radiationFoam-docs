@@ -190,6 +190,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../theory/populations.html#route-2-the-cell-s-level-distribution">Route 2: the cell’s level distribution</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#distribution-file">Distribution file</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#mapping-and-normalisation">Mapping and normalisation</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#half-integer-j-levels-from-the-dsmc-ladder">Half-integer J levels from the DSMC ladder</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#bound-limit">Bound limit</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#missing-levels-zero-or-boltzmannfill">Missing levels: <code class="docutils literal notranslate"><span class="pre">zero</span></code> or <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../theory/populations.html#diagnostics-of-the-fill">Diagnostics of the fill</a></li>
@@ -707,6 +708,24 @@ get the Boltzmann population at the species <span class="math notranslate nohigh
 (levels the DSMC ladder does not carry only, when the file gives a
 coverage)</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code>: the populations hold no nuclear-spin weight and the
+lines keep the alternation factor; <code class="docutils literal notranslate"><span class="pre">inPopulations</span></code>: the
+<span class="math notranslate nohighlight">\((v,J)\)</span> populations already hold the ortho/para ratio (DSMC
+H<sub>2</sub>), the factor is divided out of each
+<span class="math notranslate nohighlight">\(\Lambda = 0\)</span> level of a line</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code>: a level of half-integer <span class="math notranslate nohighlight">\(J\)</span> (band types 1-6)
+takes its population from the DSMC entries
+<span class="math notranslate nohighlight">\(N = |J-S|, \dots, J+S\)</span> (<a class="reference internal" href="../theory/populations.html"><span class="doc">Level populations</span></a>);
+<code class="docutils literal notranslate"><span class="pre">byKey</span></code>: matched by its key, for a file written per
+spectroscopic level</p></td>
+</tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>
 <td><p>fileName</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;case&gt;/postProcessing/</span></code>
@@ -721,6 +740,8 @@ coverage)</p></td>
 <span class="n">cellDistributionCoeffs</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">missingLevels</span><span class="w">   </span><span class="n">boltzmannFill</span><span class="p">;</span>
+<span class="w">    </span><span class="n">nuclearSpinWeights</span><span class="w"> </span><span class="n">inLines</span><span class="p">;</span><span class="w">     </span><span class="c1">// or inPopulations</span>
+<span class="w">    </span><span class="n">halfIntegerLevels</span><span class="w"> </span><span class="n">fromLadder</span><span class="p">;</span><span class="w">   </span><span class="c1">// or byKey</span>
 <span class="w">    </span><span class="n">fillReport</span><span class="w">      </span><span class="s">"&lt;case&gt;/postProcessing/radiationFoam/cellDistributionFill.csv"</span><span class="p">;</span>
 <span class="p">}</span>
 </pre></div>
@@ -768,7 +789,11 @@ the species</p></td>
 diatomic entry that is not (state <span class="math notranslate nohighlight">\(v\)</span> <span class="math notranslate nohighlight">\(J\)</span>); an entry matching
 no level (except a diatomic entry of a known state whose <span class="math notranslate nohighlight">\((v,J)\)</span> has
 no line, which is skipped and counted); a level covered by two entries;
-<code class="docutils literal notranslate"><span class="pre">missingLevels</span></code> other than <code class="docutils literal notranslate"><span class="pre">zero</span></code> or <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code>;
+two diatomic entries with one (state, <span class="math notranslate nohighlight">\(v\)</span>, <span class="math notranslate nohighlight">\(J\)</span>);
+<code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span> <span class="pre">inLines</span></code> with DSMC level weights that hold the
+nuclear-spin alternation (parity build of dsmcFoam: it would be applied
+twice); <code class="docutils literal notranslate"><span class="pre">missingLevels</span></code> other than <code class="docutils literal notranslate"><span class="pre">zero</span></code> or <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code>;
+<code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code> other than <code class="docutils literal notranslate"><span class="pre">fromLadder</span></code> or <code class="docutils literal notranslate"><span class="pre">byKey</span></code>;
 <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> with <span class="math notranslate nohighlight">\(T_{\mathrm{el}} &lt; 10\)</span> K in the cell state.
 A distribution without a <code class="docutils literal notranslate"><span class="pre">coverage</span></code> entry with <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> gives a
 warning once per species (every absent level is then filled).</p>
