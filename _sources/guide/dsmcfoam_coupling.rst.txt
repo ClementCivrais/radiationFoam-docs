@@ -122,10 +122,14 @@ read-only for radiationFoam). It is loaded at run time:
                N  { levelMap "<case>/constant/N.levelMap"; }
                N2
                {
-                   electronicStateLabels (X A B W Bp ap a w C);
-                   electronicStates      (0 1 2 8);  // optional
-                   minEnergy             0;          // optional [eV]
-                   maxEnergy             20;         // optional [eV]
+                   // one label per table state of the DSMC ladder, the
+                   // state names of molecules/N2.dat where it has them
+                   electronicStateLabels
+                   (X1Sigma A3Sigma B3Pi W3Delta Bprime3Sigma aprime1Sigma
+                    a1Pi w1Delta C3Pi);
+                   electronicStates      (0 1 2 6 8);  // optional: X A B a C
+                   minEnergy             0;            // optional [eV]
+                   maxEnergy             20;           // optional [eV]
                }
            }
        }
@@ -177,8 +181,9 @@ about :math:`n/\sqrt{N_\mathrm{samples}/N_\mathrm{corr}}`, with
    }
    N2
    {
-       ... levels ( (X 0 12) 1.2e18 ... ); ...
-       coverage ( (X 0 0 98) (X 1 0 97) ... );
+       ... levels ( (X1Sigma 0 12) 1.2e18 ... ); ...
+       coverage ( (X1Sigma 0 0 98) (X1Sigma 1 0 97) ... );
+       nuclearSpinWeights inPopulations;   // homonuclear species (below)
    }
 
 Matching DSMC levels to spectroscopic levels
@@ -193,11 +198,79 @@ of the radiator (``radiationLevels``):
   repository) and writes the labels of the transition-file levels the DSMC
   level covers, e.g. ``(6 7 8)``. Without a level map the writer uses
   ``dsmc<n>`` with a warning, and ``cellDistribution`` refuses such a file
-  rather than reading DSMC level n as radiation level n.
+  rather than reading DSMC level n as radiation level n. Level maps exist
+  for N, O, N\ :sup:`+`, O\ :sup:`+`, H, H\ :sup:`+`, He, He\ :sup:`+`, C,
+  C\ :sup:`+`, Ar, Ar\ :sup:`+`, Si and Si\ :sup:`+`
+  (``radiationCoupling/database/levelMaps``;
+  the He\ :sup:`+` n = 2 shell, J-resolved in the DSMC sources, maps to the
+  lumped shell level of ``atoms/He_II.dat``; H\ :sup:`+` is the single
+  level of the bare proton).
 * **Diatomics.** The key is exactly (electronic state, v, J). The state
   label of DSMC state n is ``electronicStateLabels[n]`` and must be the
   label of the molecule file of the database; labels that are not valid
-  words are written quoted (``"B'"``).
+  words are written quoted (``"B'"``). J is the rotational quantum number
+  N of the DSMC ladder, counted from 0; the version-1 ladders of the
+  :math:`\Pi` and :math:`\Delta` states also hold the levels
+  :math:`N<\Lambda`, which exist in no line list and are read as levels
+  outside the radiator (a share of about :math:`B/kT` of the state).
+* **Table states and Lambda-doublet components** (since 2026-12-22). The
+  version-1 ladder of a homonuclear species with the nuclear-spin
+  alternation (C\ :sub:`2`, H\ :sub:`2`, H\ :sub:`2`\ :sup:`+`,
+  N\ :sub:`2`, N\ :sub:`2`\ :sup:`+`, O\ :sub:`2`,
+  O\ :sub:`2`\ :sup:`+`, Si\ :sub:`2`) carries each
+  :math:`\Lambda>0` state twice: the table state and, appended after the
+  table states, its second Lambda-doublet component (same term and
+  constants, half the electronic weight each, complementary J-parity
+  weights). The writer maps every component to its table state: one entry
+  per (table state, v, J), number density, parcel counts and weight ``g``
+  the sums of both components. ``electronicStateLabels`` gives one label
+  per table state; ``electronicStates`` counts table states (the index of
+  a component selects its table state). The table states of the ladders,
+  with the state names of the molecule files where they have them (a state
+  absent from the file keeps any label and stays out of
+  ``electronicStates``):
+
+  .. list-table::
+     :header-rows: 1
+     :widths: 10 50 40
+
+     * - Species
+       - ``electronicStateLabels``
+       - ``electronicStates``
+     * - N\ :sub:`2`
+       - ``(X1Sigma A3Sigma B3Pi W3Delta Bprime3Sigma aprime1Sigma a1Pi w1Delta C3Pi)``
+       - ``(0 1 2 6 8)``
+     * - N\ :sub:`2`\ :sup:`+`
+       - ``(X2Sigma A2Pi B2Sigma D2Pi)``
+       - ``(0 1 2)``
+     * - O\ :sub:`2`
+       - ``(X3Sigma a1Delta b1Sigma c1Sigma Aprime3Delta A3Sigma B3Sigma)``
+       - ``(0 6)``
+     * - O\ :sub:`2`\ :sup:`+`
+       - ``(X2Pi a4Pi A2Pi b4Sigma)``
+       - all
+     * - C\ :sub:`2`
+       - ``(X1Sigma a3Pi b3Sigma A1Pi c3Su+ d3Pi C1Pi)``
+       - ``(0 1 2 3 5 6)``
+     * - H\ :sub:`2`
+       - ``(X1Sigma B1Sigma c3Pi a3Sigma C1Pi)``
+       - ``(0 1 3 4)``
+     * - H\ :sub:`2`, 12-state ladder (hydrogen branches of 2026-12-01)
+       - ``(X1Sigma B1Sigma c3Pi a3Sigma C1Pi Bp1Sigma d3Pi D1Pi)``
+       - ``(0 1 3 4 5 6 7)``
+
+  Heteronuclear species have no components. For the molecule files built
+  from the DSMC constants (CN, CO, CO\ :sup:`+`, C\ :sub:`2`,
+  O\ :sub:`2`\ :sup:`+`, NO\ :sup:`+`, SiO, SiN) the ladder index of each
+  state is the column
+  ``dsmc_ladder_index`` of ``molecules/<file>_dsmc_states.csv``, whose
+  header also gives the two entries ready to copy (``datac_index`` is the
+  row of the source table, not a ladder index).
+  Before 2026-12-22 the writer gave the components their own labels: a
+  file with one label per table state wrote half of every
+  :math:`\Lambda>0` state (e.g. 0.499 of the N\ :sub:`2` first and second
+  positive systems at equilibrium), two labels per state made
+  ``cellDistribution`` stop on duplicate keys.
 
 **Statistical weights.** :math:`n(n,v,J)` is the number density of the
 whole DSMC level, all its degenerate states. ``cellDistribution`` splits an
@@ -216,6 +289,36 @@ ladders), the split is :math:`n_i=N g_i/g_D`: the same population per state
 over the whole DSMC level. The population left on states without a
 spectroscopic level is reported in the log.
 
+**Nuclear spin** (since 2026-12-22). The DSMC level weight of a
+homonuclear species holds the ortho/para weight of its J parity
+(:math:`g_e(2J+1)w(J)`; 14N\ :sub:`2`: :math:`w` = 2/3, 1/3; H\ :sub:`2`:
+1/4, 3/4; 16O\ :sub:`2`: 0, 1), so the sampled number densities are the
+true populations and the line strengths must not apply the alternation
+factor again. The writer states it per species: ``nuclearSpinWeights
+inPopulations;`` for a homonuclear species whose ladder weights alternate
+(every version-1 parity ladder and the version-2 homonuclear ladders),
+``inLines`` for a homonuclear ladder without the alternation; heteronuclear
+species and atoms get no statement. ``cellDistribution`` uses the
+statement of the file for its species (a coefficient
+``nuclearSpinWeights`` that contradicts it is a fatal error) and the
+coefficient (default ``inLines``) for a species without statement;
+``diatomicBands`` then divides the populations of the
+:math:`\Lambda = 0` levels of that species by the alternation factor.
+Levels filled by ``boltzmannFill`` hold no nuclear weight and keep the
+factor in their lines.
+
+**Energy check** (since 2026-12-22). With the ``energy`` list of the file,
+``cellDistribution`` compares, per electronic state of a diatomic, the DSMC
+energy of each entry above the DSMC ground level with the energy of its
+spectroscopic levels above the ground level of the molecule file
+(:math:`T_e + G(0)` of the lowest state). The median difference over the
+low-lying entries of the state (:math:`v \le 2`, :math:`J \le 10`) is in
+the mapping report; beyond ``energyTolerance`` (default 0.1 eV, 0
+disables) it is a fatal error: a state label that names another state of
+the molecule file shifts every entry by the difference of the two
+:math:`T_e + G(0)`. The low-lying entries are used because the two ladders
+extrapolate the constants differently at high :math:`v` and :math:`J`.
+
 **Half-integer J.** The DSMC ladder of a doublet or quartet state
 (N\ :sub:`2`\ :sup:`+`, NO) counts the rotational quantum number
 :math:`N`; the levels of the band types 1-6 are labelled by half-integer
@@ -229,7 +332,10 @@ instead, for a file written per spectroscopic level. Two entries with one
 **Levels the DSMC does not carry.** Levels of the transition data with no
 entry get :math:`n_i=0` (``missingLevels zero``, default) or a Boltzmann
 population at the species electronic temperature of the cell
-(``missingLevels boltzmannFill``). The ``coverage`` entry tells which
+(``missingLevels boltzmannFill``), scaled by default so that it continues
+the sampled populations per state (``fillNormalisation coveredLevels``:
+:math:`\sum n_D/\sum w\,n_B` over the levels of the DSMC ladder, :math:`w` the nuclear-spin weight
+of the lines of a level, :doc:`/theory/populations`). The ``coverage`` entry tells which
 levels the DSMC ladder carried in the averaging block: a carried level
 that received no parcel keeps its sampled value 0 and is never filled, so
 that the estimator stays unbiased. The filled share of the emission is

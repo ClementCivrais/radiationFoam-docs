@@ -194,7 +194,9 @@ there is no band selection.
 Construction (once):
 
 * ``readParade`` reads the states, bands, 17 constants per state and the
-  transition rows (records starting with ``c`` are comments; exactly one
+  transition rows (records starting with ``c`` are comments, except a
+  state name of ``[Energy-Levels]`` that names a block of the file, such
+  as ``c3Pi``, since 2026-12-22; exactly one
   record is skipped after each row count, item 1 of the header); it
   converts energies from cm\ :sup:`-1` to J and :math:`r_e` from cm to m;
 * the log lists every band (upper and lower state, type, rows, rows not

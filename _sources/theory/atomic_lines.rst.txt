@@ -125,10 +125,14 @@ The factors :math:`g_u^{\mathrm{line}}/g(u)` and
 :math:`g_u^{\mathrm{line}}/g(l)` allow a level list in which fine-structure
 levels are lumped into one level while the lines stay resolved: the line
 then sees the share :math:`g_u^{\mathrm{line}}/g(u)` of the lumped level's
-states. In the shipped files every level is J-resolved and the line
-weights equal the level weights (checked on all four atomic files), so
+states. In the shipped files the line weights equal the level weights
+(checked on 2026-12-22 on the eleven atomic files with lines, N I, N II,
+O I, O II, C I, C II, He I, He II, Ar I, Ar II and H I, 12 224 lines), so
 the ratios are one and the forms reduce to those of
-:doc:`/theory/foundations`.
+:doc:`/theory/foundations`: every level is J-resolved, except the shells
+of H I (40 levels, :math:`n \ge 2`) and He II (20 levels), lumped per
+principal quantum number :math:`n` (:math:`g = 2n^2`), whose lines join
+two shells and carry the weights of the two shells.
 
 Multiplets
 ~~~~~~~~~~
@@ -186,12 +190,19 @@ population. Then, line by line:
 1. A line whose upper level lies above the bound limit,
    :math:`E_u > E_b` (the lowered ionisation limit returned by the
    population model), is skipped: the upper level is not a bound state.
-2. A line farther than :math:`100\max(w_L, w_D) + \Delta\lambda` from the
-   grid is skipped (:math:`w_L`, :math:`w_D` the Lorentz and Doppler
-   widths below).
+2. A line farther than :math:`\max(100\max(w_L, w_D), h) + \Delta\lambda`
+   from the grid is skipped (:math:`w_L`, :math:`w_D` the Lorentz and
+   Doppler widths below, :math:`h` the half range of the footprint): a
+   test only, it removes no line that reaches the grid.
 3. Otherwise the profile is placed on the grid points of its footprint,
-   :math:`\pm 25` Voigt widths, each point receiving the profile integral
-   over its own bin (:doc:`/theory/line_shapes`).
+   :math:`|\lambda - \lambda_0| \le` ``lineWingExtent`` Voigt widths
+   (default 1000 since 2026-11-16, 25 before; ``lineWingExtent none``: the
+   whole grid) and at most :math:`\lambda_0/2` (since 2026-12-22; it binds
+   where :math:`w_V > 5\times10^{-4}\lambda_0`: the far-infrared lines
+   between high levels, e.g. of H I, He II and C I, and hydrogenic lines at
+   high :math:`n_e`), normalised there, each point
+   receiving the profile integral over its own bin
+   (:doc:`/theory/line_shapes`).
 
 Note that the bound limit is :math:`E_b = E_{\mathrm{ion}} - \Delta
 E_{\mathrm{ion}}` with :math:`E_{\mathrm{ion}}` the entry
@@ -244,7 +255,9 @@ In the Stark width, :math:`n_e` [m\ :sup:`-3`] is the cell electron
 density, :math:`T_e` the cell electron temperature, or the temperature of
 the population model when the cell gives none, and :math:`n_S` the entry
 ``starkExponent`` (1/3 for most N and O lines, Park 1982 as quoted by
-Johnston 2006); :math:`n_e = 0` gives no Stark broadening. The natural
+Johnston 2006); :math:`n_e = 0` gives no Stark broadening, and so does
+:math:`T_e = 0` for :math:`n_S \ne 0` (the ions' :math:`n_S = -1/2` divided
+by zero before 2026-12-22, see :doc:`/theory/line_shapes`). The natural
 width uses the decay rate of each level,
 
 .. math::

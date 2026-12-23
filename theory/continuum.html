@@ -587,11 +587,35 @@ radiating species of the case);</p></li>
 </ul>
 </li>
 </ul>
-<p>Molecules have no continuum: a species entry <code class="docutils literal notranslate"><span class="pre">continuum</span> <span class="pre">physical</span></code> on a
-non-atomic species stops with an error; the global entry skips them.
-For N, O, N<sup>+</sup> and O<sup>+</sup>, the neutrals carry the bound-free
+<p>For N, O, N<sup>+</sup> and O<sup>+</sup>, the neutrals carry the bound-free
 processes (with <code class="docutils literal notranslate"><span class="pre">ionSpecies</span> <span class="pre">N+</span></code> and <code class="docutils literal notranslate"><span class="pre">O+</span></code>) and the ions carry the
 free-free processes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">physical</span></code> also selects three processes that this page does not
+describe; their forms, data and switches are in the class headers
+(<code class="docutils literal notranslate"><span class="pre">src/radiation/continuum/derived</span></code>, and <code class="docutils literal notranslate"><span class="pre">continuumProcesses.H</span></code> for the
+selection; checked 2026-12-22, this page described only the two above
+until then):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">photodetachment</span></code> (entry <code class="docutils literal notranslate"><span class="pre">photodetachment</span></code>, default <code class="docutils literal notranslate"><span class="pre">on</span></code> since
+2026-11-16): the photodetachment of a negative ion in Saha equilibrium
+at <span class="math notranslate nohighlight">\(T_e\)</span> (database species O: O<sup>-</sup>), for every neutral
+atomic species whose <code class="docutils literal notranslate"><span class="pre">continuumCoeffs</span></code> name a <code class="docutils literal notranslate"><span class="pre">photodetachmentFile</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">freeFreeNeutral</span></code> (entry <code class="docutils literal notranslate"><span class="pre">freeFreeNeutral</span></code>, default <code class="docutils literal notranslate"><span class="pre">on</span></code> since
+2026-11-16): electron-atom bremsstrahlung (Dalgarno and Lane 1966), for
+every neutral atomic species whose <code class="docutils literal notranslate"><span class="pre">continuumCoeffs</span></code> give an
+<code class="docutils literal notranslate"><span class="pre">elasticCrossSection</span></code> (database species N and O);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">diatomicBoundFree</span></code> (entry <code class="docutils literal notranslate"><span class="pre">diatomicBoundFree</span></code>, default <code class="docutils literal notranslate"><span class="pre">on</span></code> since
+2026-12-01): the bound-free emission of a diatomic species whose
+<code class="docutils literal notranslate"><span class="pre">continuumCoeffs</span></code> name a <code class="docutils literal notranslate"><span class="pre">diatomicBoundFreeFile</span></code> (database species
+H<sub>2</sub>: the a <sup>3</sup><span class="math notranslate nohighlight">\(\Sigma_g^+ \to\)</span> b
+<sup>3</sup><span class="math notranslate nohighlight">\(\Sigma_u^+\)</span> continuum).</p></li>
+</ul>
+<p>Apart from <code class="docutils literal notranslate"><span class="pre">diatomicBoundFree</span></code>, only atomic species have a continuum: a
+species entry <code class="docutils literal notranslate"><span class="pre">continuum</span> <span class="pre">physical</span></code> on another model stops with an
+error; the global entry skips them. The entry <code class="docutils literal notranslate"><span class="pre">edgeShift</span> <span class="pre">Armstrong</span></code>
+(default <code class="docutils literal notranslate"><span class="pre">none</span></code>) lowers every photoionisation threshold by the edge
+shift of Armstrong (1964) as written by Johnston, Hollis and Sutton (2008),
+Eq. 13 (<code class="docutils literal notranslate"><span class="pre">boundFreePhysical.H</span></code>).</p>
 <p>The coefficients of all processes are added to the bound-bound
 <span class="math notranslate nohighlight">\(j_\lambda\)</span> and <span class="math notranslate nohighlight">\(\kappa_\lambda\)</span> at every grid point
 (<code class="docutils literal notranslate"><span class="pre">continuumProcesses::addEmissionAbsorption</span></code>), before the transfer
@@ -641,9 +665,14 @@ hydrogen ground state (<span class="math notranslate nohighlight">\(Z = 1\)</spa
 gives 7.9 Mb at threshold (1 Mb = <span class="math notranslate nohighlight">\(10^{-22}\)</span> m<sup>2</sup>).</p>
 <p><strong>tabulated</strong>. Per level, from a photoionisation file
 (<code class="docutils literal notranslate"><span class="pre">database/atoms/N_I_photoionisation.dat</span></code>, <code class="docutils literal notranslate"><span class="pre">O_I_photoionisation.dat</span></code>),
-generated by <code class="docutils literal notranslate"><span class="pre">database/sources/build_photoionisation.py</span></code> from
-Johnston (2006), Appendix B (TOPbase fits). Each level takes one of three
-forms:</p>
+generated by <code class="docutils literal notranslate"><span class="pre">database/sources/build_photoionisation.py</span></code>. Since
+2026-11-16 the database files hold the R-matrix LS cross sections of
+Nahar and Pradhan (1997) for N I and Nahar (1998) for O I (NORAD), as bins
+of the photon energy with the bin-averaged cross section
+(<code class="docutils literal notranslate"><span class="pre">boundFreePhysical.H</span></code>); the forms below are those of the former
+default, Johnston (2006), Appendix B (TOPbase fits), kept as
+<code class="docutils literal notranslate"><span class="pre">*_photoionisation_Johnston2006.dat</span></code>. Each level of such a file takes
+one of three forms:</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">steps</span></code>: a step model, <span class="math notranslate nohighlight">\(\sigma\)</span> constant on
 <span class="math notranslate nohighlight">\([h\nu_A, h\nu_B)\)</span> (Tables B-1, B-3). Below the first step
@@ -677,8 +706,9 @@ the free electrons is the Saha-Boltzmann value</p>
 \qquad
 \Lambda^{3} = \left(\frac{h^{2}}{2\pi m_e k T_e}\right)^{3/2},\]</div>
 <p>where <span class="math notranslate nohighlight">\(n_{+0}\)</span>, <span class="math notranslate nohighlight">\(g_{+0}\)</span> are the population and degeneracy
-of the ion ground level (level 0 of the <code class="docutils literal notranslate"><span class="pre">ionSpecies</span></code>, from the
-population model), <span class="math notranslate nohighlight">\(g_i\)</span> the degeneracy of level <span class="math notranslate nohighlight">\(i\)</span>, and
+of the ion ground level (the level of lowest energy of the
+<code class="docutils literal notranslate"><span class="pre">ionSpecies</span></code>, whatever its place in the file, from the population
+model; level 0 before 2026-12-02), <span class="math notranslate nohighlight">\(g_i\)</span> the degeneracy of level <span class="math notranslate nohighlight">\(i\)</span>, and
 the factor 2 the spin degeneracy of the free electron. The spectral
 coefficients per unit frequency are then (Johnston 2006,
 Eqs. 3.24-3.30, pp. 68-69)</p>
@@ -733,7 +763,8 @@ because both directions involve only free electrons:</p>
     \frac{c^{2}}{2h\nu^{3}}\left(1 - e^{-h\nu/kT_e}\right),\]</div>
 <p>stimulated emission included. The code evaluates
 <span class="math notranslate nohighlight">\(1 - e^{-x}\)</span> as <code class="docutils literal notranslate"><span class="pre">-expm1(-x)</span></code>, accurate for small <span class="math notranslate nohighlight">\(x\)</span>.
-Electron-neutral bremsstrahlung is not included.</p>
+Electron-neutral bremsstrahlung is the separate process
+<code class="docutils literal notranslate"><span class="pre">freeFreeNeutral</span></code> (above; <code class="docutils literal notranslate"><span class="pre">freeFreeNeutral.H</span></code>).</p>
 </section>
 <section id="constants">
 <h2>Constants<a class="headerlink" href="#constants" title="Link to this heading"></a></h2>
@@ -753,13 +784,29 @@ absorption of every process (named <code class="docutils literal notranslate"><s
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading"></a></h2>
 <ul class="simple">
+<li><p>Armstrong, B. H. (1964). <em>JQSRT</em> 4, 207, cited through Johnston, Hollis
+and Sutton (2008), Eq. 13 (edge shift); not held in the repository.</p></li>
+<li><p>Dalgarno, A., Lane, N. F. (1966). Free-free transitions of electrons in
+gases. <em>Astrophysical Journal</em>, 145, 623-633 (<code class="docutils literal notranslate"><span class="pre">database/SOURCES.md</span></code>,
+DalgarnoLane1966).</p></li>
 <li><p>Johnston, C. O. (2006). <em>Nonequilibrium Shock-Layer Radiative Heating
 for Earth and Titan Entry</em>. PhD dissertation, Virginia Polytechnic
 Institute and State University, Blacksburg, VA.</p></li>
+<li><p>Johnston, C. O., Hollis, B. R., Sutton, K. (2008). Spectrum modeling for
+air shock-layer radiation at lunar-return conditions. <em>Journal of
+Spacecraft and Rockets</em>, 45(5), 865-878. doi:10.2514/1.33004</p></li>
 <li><p>Kramers, H. A. (1923). On the theory of X-ray absorption and of the
 continuous X-ray spectrum. <em>The London, Edinburgh, and Dublin
 Philosophical Magazine and Journal of Science</em>, 46(275), 836-871.
 doi:10.1080/14786442308565244</p></li>
+<li><p>Nahar, S. N., Pradhan, A. K. (1997). Electron-ion recombination rate
+coefficients, photoionization cross sections, and ionization fractions
+for astrophysically abundant elements. I. Carbon and nitrogen.
+<em>Astrophysical Journal Supplement Series</em>, 111, 339-355.
+doi:10.1086/313013</p></li>
+<li><p>Nahar, S. N. (1998). Photoionization cross sections and oscillator
+strengths for oxygen ions: O I - O VII. <em>Physical Review A</em>, 58,
+3766-3782. doi:10.1103/PhysRevA.58.3766</p></li>
 <li><p>Rybicki, G. B., Lightman, A. P. (1979). <em>Radiative Processes in
 Astrophysics</em> (the Milne relation).</p></li>
 <li><p>Zel’dovich, Ya. B., Raizer, Yu. P. (1966), cited through Johnston

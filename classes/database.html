@@ -678,7 +678,10 @@ Johnston group and table).</p>
 <h2>Molecular format<a class="headerlink" href="#molecular-format" title="Link to this heading"></a></h2>
 <p>The PARADE layout, read by <code class="docutils literal notranslate"><span class="pre">diatomicBands::readParade</span></code> record by record
 (the first token of each record; records starting with <code class="docutils literal notranslate"><span class="pre">c</span></code> are
-comments):</p>
+comments, the PARADE convention, except in the state list of
+<code class="docutils literal notranslate"><span class="pre">[Energy-Levels]</span></code>, where a token starting with <code class="docutils literal notranslate"><span class="pre">c</span></code> that names a block
+<code class="docutils literal notranslate"><span class="pre">[token]</span></code> of the file is a state: a state may be named <code class="docutils literal notranslate"><span class="pre">c3Pi</span></code>, which
+before 2026-12-22 was skipped as a comment):</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[Version]           1 0 0 1 0 / date
 [Energy-Levels]     nStates 0 1 0 0 / one state name per line (ground state first)
 [band-&lt;name&gt;]       1 0 0 3 1 / upper index  lower index  type index  smf

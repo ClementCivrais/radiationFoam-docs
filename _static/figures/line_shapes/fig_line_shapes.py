@@ -109,8 +109,8 @@ for r in [0.0, 1.0, 20.0]:
     wL = max(r, 1e-6)
     wV = width_liu(wL, 1.0)
     xs = np.linspace(0, 25, 200001)
-    area = 2 * np.trapz(whiting(xs, wL, wV), xs * wV)
-    vfrac = 2 * np.trapz(voigt(xs * wV, wL, 1.0), xs * wV)
+    area = 2 * np.trapezoid(whiting(xs, wL, wV), xs * wV)
+    vfrac = 2 * np.trapezoid(voigt(xs * wV, wL, 1.0), xs * wV)
     print("wL/wD=%g: wV=%.6f numerical FWHM=%.6f  Whiting area on +-25wV=%.6f  Voigt mass in +-25wV=%.6f"
           % (r, wV, fwhm_numerical(wL, 1.0), area, vfrac))
 err = np.max(np.abs(width_liu(ratio, 1.0) - num * (ratio + 1)) / (num * (ratio + 1)))

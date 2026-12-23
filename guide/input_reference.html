@@ -893,7 +893,22 @@ that received no parcel keep 0 when the file has a <code class="docutils literal
 entry). Any other value: FatalIOError.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillNormalisation</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">coveredLevels</span></code></p></td>
+<td><p>Scale <span class="math notranslate nohighlight">\(s\)</span> of the <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> populations (since
+2026-12-22): <code class="docutils literal notranslate"><span class="pre">coveredLevels</span></code>,
+<span class="math notranslate nohighlight">\(s = \sum n_D/\sum w\,n_B\)</span> over the levels of the DSMC ladder
+(covered by an entry, or carried without a parcel), <span class="math notranslate nohighlight">\(n_B\)</span>
+their Boltzmann populations of the fill, <span class="math notranslate nohighlight">\(w\)</span> the nuclear-spin
+weight of the lines of a level when the populations hold the
+weights (<code class="docutils literal notranslate"><span class="pre">diatomicBands</span></code>; 1 otherwise), so that the filled levels
+continue the sampled populations per state; <code class="docutils literal notranslate"><span class="pre">partitionFunction</span></code>,
+<span class="math notranslate nohighlight">\(s = 1\)</span> (the fill before, normalised by the radiationFoam
+partition function alone). Any other value: FatalIOError.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code>: the populations of a homonuclear diatomic hold no
@@ -906,7 +921,7 @@ each <span class="math notranslate nohighlight">\(\Lambda = 0\)</span> level of 
 FatalIOError.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code></p></td>
 <td><p>Levels of half-integer <span class="math notranslate nohighlight">\(J\)</span> (band types 1-6 of the doublet
@@ -918,11 +933,12 @@ for a file written per spectroscopic level. Any other value:
 FatalIOError.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>
 <td><p>fileName</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;&lt;case&gt;/postProcessing/radiationFoam/cellDistributionFill.csv&quot;</span></code></p></td>
 <td><p>CSV file of the <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> diagnostics: one row per call
-(cell, species, window), with the filled share of the emission.
+(cell, species, window), with the filled share of the emission and
+the scale <span class="math notranslate nohighlight">\(s\)</span> of the fill.
 Expanded; relative to the case.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">cellDistribution.C</span></code></p></td>
 </tr>
@@ -1339,7 +1355,18 @@ diameter), with radiance
 <td><p>Slab thickness <span class="math notranslate nohighlight">\(D\)</span>, the tube diameter (EAST: 0.1016).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">windows</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">negativeAbsorption</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keep</span></code> / <code class="docutils literal notranslate"><span class="pre">zero</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keep</span></code></p></td>
+<td><p>A net <span class="math notranslate nohighlight">\(\kappa_\lambda &lt; 0\)</span> (gain) is kept (the slab formula
+then amplifies; <span class="math notranslate nohighlight">\(\kappa D &lt; -700\)</span> stops the run) or set to 0
+(radiance <span class="math notranslate nohighlight">\(j_\lambda D\)</span> there, and the
+<code class="docutils literal notranslate"><span class="pre">absorption_&lt;window&gt;.bin</span></code> of <code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code> holds 0). The
+number of points with gain and the smallest <span class="math notranslate nohighlight">\(\kappa D\)</span> are
+reported.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">windows</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>required</p></td>
 <td><p>One sub-dictionary per spectral window, keyword = window name,
@@ -1347,7 +1374,7 @@ each a <a class="reference internal" href="#spectralgrid">spectralGrid</a> (<cod
 <code class="docutils literal notranslate"><span class="pre">nPoints</span></code>).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bands</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bands</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>required</p></td>
 <td><p>Raw band integrals: <code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">(a</span> <span class="pre">b);</span></code> with <span class="math notranslate nohighlight">\(a&lt;b\)</span> in nm. A band
@@ -1355,13 +1382,13 @@ must lie inside one window (FatalIOError otherwise); a grid point on
 a band edge is inside the band. May be empty (<code class="docutils literal notranslate"><span class="pre">bands</span> <span class="pre">{</span> <span class="pre">}</span></code>).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>required</p></td>
 <td><p>The cell states (<a class="reference internal" href="#profile">profile</a>).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">profiles/shockTubeProfile/shockTubeProfile.C</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>none</p></td>
 <td><p>Level distributions of the cells (<a class="reference internal" href="#distribution">distribution</a>), for
@@ -1369,14 +1396,14 @@ a band edge is inside the band. May be empty (<code class="docutils literal notr
 listed in its <code class="docutils literal notranslate"><span class="pre">cells</span></code> file are computed.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeSpectra</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeSpectra</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code> / <code class="docutils literal notranslate"><span class="pre">none</span></code> / labelList</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
 <td><p>Cells whose radiance spectra are written
 (<code class="docutils literal notranslate"><span class="pre">spectra_&lt;window&gt;.bin</span></code>); a list gives cell indices k.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code></p></td>
 <td><p>bool</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Also write <span class="math notranslate nohighlight">\(j_\lambda\)</span> and <span class="math notranslate nohighlight">\(\kappa_\lambda\)</span> of the
@@ -1384,7 +1411,7 @@ listed in its <code class="docutils literal notranslate"><span class="pre">cells
 <code class="docutils literal notranslate"><span class="pre">absorption_&lt;window&gt;.bin</span></code>).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeDistributions</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeDistributions</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code> / <code class="docutils literal notranslate"><span class="pre">none</span></code> / labelList</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
 <td><p>Cells whose level populations are written to
@@ -1393,7 +1420,7 @@ format (17 digits), so that a Boltzmann profile can be replayed
 through <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code>.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instrument</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instrument</span></code></p></td>
 <td><p>dict</p></td>
 <td><p>none</p></td>
 <td><p>EAST measurement model: one sub-dictionary per camera
@@ -1629,7 +1656,10 @@ directory when not absolute.</p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">x</span></code></p></td>
 <td><p>Component of the cell centres of the <code class="docutils literal notranslate"><span class="pre">cells</span></code> file matched to the
-profile positions: <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> or <code class="docutils literal notranslate"><span class="pre">z</span></code>.</p></td>
+profile positions: <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code> or <code class="docutils literal notranslate"><span class="pre">z</span></code>. The short form (a
+<code class="docutils literal notranslate"><span class="pre">profile</span> <span class="pre">{</span> <span class="pre">case</span> <span class="pre">...;</span> <span class="pre">}</span></code> with <code class="docutils literal notranslate"><span class="pre">populationModel</span> <span class="pre">cellDistribution</span></code>
+and no <code class="docutils literal notranslate"><span class="pre">distribution</span></code> entry) fills it from the <code class="docutils literal notranslate"><span class="pre">direction</span></code> of
+the profile (since 2026-12-22; <code class="docutils literal notranslate"><span class="pre">x</span></code> before).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code></p></td>
@@ -1637,7 +1667,9 @@ profile positions: <code class="docutils literal notranslate"><span class="pre">
 <td><p>1e-3</p></td>
 <td><p>Each distribution cell is matched to the nearest profile cell; the
 distance must be below <code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code> times the smallest
-profile cell spacing (FatalIOError otherwise).</p></td>
+positive profile cell spacing (positions that repeat are left out;
+<code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code> x 1 m if no spacing is positive; FatalIOError
+otherwise).</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">shockTube1D.C</span></code></p></td>
 </tr>
 </tbody>

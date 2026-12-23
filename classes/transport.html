@@ -801,52 +801,59 @@ populations, widths and line placement are computed.</p>
 <td><p>required</p></td>
 <td><p>slab thickness <span class="math notranslate nohighlight">\(D\)</span> [m], the tube diameter</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">windows</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">negativeAbsorption</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keep</span></code> or <code class="docutils literal notranslate"><span class="pre">zero</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keep</span></code></p></td>
+<td><p>a net <span class="math notranslate nohighlight">\(\kappa_\lambda &lt; 0\)</span> (gain) is kept or set to 0
+(radiance <span class="math notranslate nohighlight">\(j_\lambda D\)</span>; the written absorption holds 0
+there)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">windows</span></code></p></td>
 <td><p>dictionary</p></td>
 <td><p>required</p></td>
 <td><p>one <code class="docutils literal notranslate"><span class="pre">spectralGrid</span></code> sub-dictionary per window (keywords as for
 <code class="docutils literal notranslate"><span class="pre">singleCell</span></code>); the sub-dictionary name is the window name</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bands</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bands</span></code></p></td>
 <td><p>dictionary</p></td>
 <td><p>required</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">name</span> <span class="pre">(a</span> <span class="pre">b);</span></code> in nm, each band inside one window (to half a
 grid step), else a fatal error; may be empty</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">profile</span></code></p></td>
 <td><p>dictionary</p></td>
 <td><p>required</p></td>
 <td><p>the cell states, <a class="reference internal" href="profiles.html"><span class="doc">Profile classes</span></a></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">distribution</span></code></p></td>
 <td><p>dictionary</p></td>
 <td><p>absent</p></td>
 <td><p>per-cell level distributions (<code class="docutils literal notranslate"><span class="pre">populationModel</span>
 <span class="pre">cellDistribution</span></code>), below</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeSpectra</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeSpectra</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code> or list of <span class="math notranslate nohighlight">\(k\)</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code></p></td>
 <td><p>cells whose radiance spectra are written</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code></p></td>
 <td><p>bool</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>also write <span class="math notranslate nohighlight">\(j_\lambda\)</span> and <span class="math notranslate nohighlight">\(\kappa_\lambda\)</span> of the
 <code class="docutils literal notranslate"><span class="pre">writeSpectra</span></code> cells</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writeDistributions</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeDistributions</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">all</span></code>, <code class="docutils literal notranslate"><span class="pre">none</span></code> or list of <span class="math notranslate nohighlight">\(k\)</span></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
 <td><p>write the level populations of these cells as distribution files</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">instrument</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">instrument</span></code></p></td>
 <td><p>dictionary</p></td>
 <td><p>absent</p></td>
 <td><p>EAST measurement model, one sub-dictionary per camera
 (<a class="reference internal" href="instrument.html"><span class="doc">Instrument classes</span></a>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">slabFormula</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">slabFormula</span></code></p></td>
 <td><p>(removed)</p></td>
 <td></td>
 <td><p>any value is a fatal error: the radiance is always the expm1 form</p></td>
@@ -885,9 +892,9 @@ with the profile position</p></td>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code></p></td>
 <td><p>scalar</p></td>
 <td><p>1e-3</p></td>
-<td><p>matching tolerance as a fraction of the smallest profile cell
-spacing; a distribution cell farther than that from its nearest
-profile cell is a fatal error</p></td>
+<td><p>matching tolerance as a fraction of the smallest positive profile
+cell spacing (repeated positions left out); a distribution cell
+farther than that from its nearest profile cell is a fatal error</p></td>
 </tr>
 </tbody>
 </table>

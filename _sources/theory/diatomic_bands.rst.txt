@@ -22,9 +22,18 @@ from temperatures or from the sampled distribution
 Systems in the database
 -----------------------
 
-``src/radiation/database/molecules`` holds four molecule files
-(:doc:`/theory/database`). Every band of a file is computed; there is no
-band selection in the dictionary.
+``src/radiation/database/molecules`` holds the band files of
+N\ :sub:`2`, N\ :sub:`2`\ :sup:`+`, NO and O\ :sub:`2` (the air systems of
+the verified version, table below), of H\ :sub:`2` (since 2026-11-28) and
+of CN, CO, CO\ :sup:`+`, C\ :sub:`2` and O\ :sub:`2`\ :sup:`+` (since
+2026-12-02, with the NO infrared, 11000 Å, Heath and Ogawa systems and the
+N\ :sub:`2`\ :sup:`+` second negative system added to ``NO.dat`` and
+``N2plus.dat``); the systems added after the verified version, their types
+and their sources are listed in ``src/radiation/database/README.md``
+("Molecular files") (:doc:`/theory/database`). Every band of a file is
+computed, unless the species dictionary selects a subset of the band
+systems with ``bands (...)`` (``diatomicBands.H``): the records of the
+other bands are then dropped, as in a copy of the file without them.
 
 .. list-table::
    :header-rows: 1
@@ -121,9 +130,15 @@ band selection in the dictionary.
      - 1
      - IPAC
 
-The **transition type** (1 to 6) selects the rotational structure: the
+The **transition type** (1 to 7) selects the rotational structure: the
 term-value formulas and the Hoenl-London factors. It is chosen from the
 term symbols of the two states (section "Rotational structure" below).
+Type 7 (since 2026-12-02; every band of the CN, CO, CO\ :sup:`+`,
+C\ :sub:`2` and O\ :sub:`2`\ :sup:`+` files and NO Ogawa) takes the term
+values and the Hoenl-London factors of any band with :math:`S' = S'' \le
+5/2` and :math:`|\Delta\Lambda| \le 1` from one effective Hamiltonian per
+state, diagonalised at every :math:`J` (``diatomicBands.H``; checked by
+``verification/generalBands``).
 
 Data of a molecule file
 -----------------------
@@ -135,7 +150,13 @@ Per electronic state, 17 constants: :math:`g_e`, :math:`T_e`, :math:`D_0`,
 :math:`A` (spin-orbit constant) and :math:`\Lambda`. Energies are in
 cm\ :sup:`-1` in the file and in J in the code; :math:`g_e =
 (2S+1)(2-\delta_{0,\Lambda})`. Per band: upper and lower state, type and
-an integer multiplier ``smf`` (1 in every shipped file). Per vibrational
+an integer multiplier ``smf`` (1 in every shipped file). The two states
+of a type-7 band carry 21 values: the 17 above, then the spin-spin and
+spin-rotation constants :math:`\lambda` and :math:`\gamma`
+[cm\ :sup:`-1`], the reflection symmetry (+1 :math:`\Sigma^+`, -1
+:math:`\Sigma^-`, 0 for :math:`\Lambda > 0`) and the g/u symmetry (+1,
+-1, 0 heteronuclear) (``database/README.md``, "Type 7 and 21-value
+states"). Per vibrational
 band :math:`(v', v'')`, one row of the transition table: the squared
 electronic transition moment :math:`R_e^2` [(e a\ :sub:`0`)\ :sup:`2`]
 and the Franck-Condon factor :math:`q_{v'v''}`. The format is in
@@ -267,13 +288,15 @@ Which lines are placed
 ~~~~~~~~~~~~~~~~~~~~~~
 
 At construction a line is kept only if its strength and :math:`\tilde\nu`
-are positive. Per cell, with ``boltzmannTemperatures`` a line is placed
-only if :math:`\epsilon_{ul} \ge 10^{-25}` in the code's units before the
+are positive. Per cell, a line is placed with its emission and absorption
+if :math:`\epsilon_{ul} \ge 10^{-25}` in the code's units before the
 division by :math:`10^{10}` (i.e. :math:`10^{-35}` W m\ :sup:`-3`
-sr\ :sup:`-1`), its absorption included. With ``cellDistribution`` a line
-below that emission threshold (an empty or unsampled upper level) is
-still placed for its absorption alone when :math:`|k_{ul}|` passes the
-same threshold. The species is skipped in a cell with
+sr\ :sup:`-1`). A line below that emission threshold (an empty or
+unsampled upper level, a cold gas, :math:`T_\mathrm{el} = 0`) is placed
+for its absorption alone when :math:`|k_{ul}|` passes the same threshold,
+whatever the population model (since 2026-12-02; before, only
+``cellDistribution`` did, and with ``boltzmannTemperatures`` a cold gas
+absorbed nothing). The species is skipped in a cell with
 :math:`n_s < 10` m\ :sup:`-3` or :math:`T_{\mathrm{trans}} < 10` K.
 
 Rotational structure
@@ -389,15 +412,18 @@ The **line positions** of these types use closed-form term values; each
 eigenstate is matched to the closed-form root nearest in energy. With
 :math:`Y = A/B_v`:
 
-* type 3, :math:`^2\Sigma`-:math:`^2\Pi` (no centrifugal term):
+* types 3, :math:`^2\Sigma`-:math:`^2\Pi`, and 5, :math:`^2\Pi`-:math:`^2\Pi`
+  (Herzberg 1950, Eq. V,28):
 
   .. math::
 
      F_{1,2} = B_v\left[(J+\tfrac12)^2 - \Lambda^2
-       \mp \tfrac12\sqrt{4(J+\tfrac12)^2 + Y(Y-4)\Lambda^2}\right];
+       \mp \tfrac12\sqrt{4(J+\tfrac12)^2 + Y(Y-4)\Lambda^2}\right]
+       - D_v (J + o)^4, \qquad o = 0\ (F_1),\ 1\ (F_2);
 
-* type 5, :math:`^2\Pi`-:math:`^2\Pi`: the same with
-  :math:`-D_v J^4` (:math:`F_1`) and :math:`-D_v (J+1)^4` (:math:`F_2`);
+  before 2026-12-22 type 3 had no centrifugal term (its lines were off by
+  about :math:`4 D_v J^3`: NO :math:`\gamma` 2.7 cm\ :sup:`-1` at
+  :math:`J = 50`, N\ :sub:`2`\ :sup:`+` Meinel up to 2 nm at :math:`J = 100`);
 * type 6, :math:`^3\Pi`-:math:`^3\Pi` (Budó):
 
   .. math::

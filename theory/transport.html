@@ -614,9 +614,17 @@ saturates at the black body <span class="math notranslate nohighlight">\(B_\lamb
 round-off (relative error 2e-5 at <span class="math notranslate nohighlight">\(\tau = 10^{-12}\)</span>, 11 % at
 <span class="math notranslate nohighlight">\(10^{-16}\)</span>, by the script below), while <code class="docutils literal notranslate"><span class="pre">-expm1(-tau)</span></code> is
 accurate to round-off for every <span class="math notranslate nohighlight">\(\tau &gt; 0\)</span>. <span class="math notranslate nohighlight">\(\kappa = 0\)</span>
-exactly gives <span class="math notranslate nohighlight">\(I = jD\)</span>. A negative <span class="math notranslate nohighlight">\(\kappa\)</span> (gain, an
-inverted pair of levels) is kept: the same formula then gives
-<span class="math notranslate nohighlight">\(I = (j/|\kappa|)(e^{|\kappa|D} - 1) &gt; jD\)</span>.</p>
+exactly gives <span class="math notranslate nohighlight">\(I = jD\)</span>. A negative net <span class="math notranslate nohighlight">\(\kappa\)</span> (gain, an
+inverted pair of levels) is kept by default (<code class="docutils literal notranslate"><span class="pre">negativeAbsorption</span> <span class="pre">keep</span></code>):
+the same formula then gives
+<span class="math notranslate nohighlight">\(I = (j/|\kappa|)(e^{|\kappa|D} - 1) &gt; jD\)</span>, and
+<span class="math notranslate nohighlight">\(\kappa D &lt; -700\)</span> stops the run (the exponential leaves the range
+of the floating-point numbers). With <code class="docutils literal notranslate"><span class="pre">negativeAbsorption</span> <span class="pre">zero</span></code> a
+negative net <span class="math notranslate nohighlight">\(\kappa\)</span> is set to 0 (<span class="math notranslate nohighlight">\(I = jD\)</span> there), and the
+absorption written by <code class="docutils literal notranslate"><span class="pre">writeCoefficients</span></code> is that corrected
+<span class="math notranslate nohighlight">\(\kappa\)</span> (since 2026-12-22; before, the uncorrected value). The
+number of points with gain and the smallest <span class="math notranslate nohighlight">\(\kappa D\)</span> are
+reported in either case.</p>
 <figure class="align-default" id="id1">
 <a class="reference internal image-reference" href="../_images/slab_radiance.png"><img alt="../_images/slab_radiance.png" src="../_images/slab_radiance.png" style="width: 55%;" />
 </a>
@@ -698,8 +706,8 @@ function object <code class="docutils literal notranslate"><span class="pre">dsm
 <code class="docutils literal notranslate"><span class="pre">cells</span></code> and files <code class="docutils literal notranslate"><span class="pre">cell&lt;k&gt;</span></code>; <a class="reference internal" href="../guide/dsmcfoam_coupling.html"><span class="doc">Coupling with dsmcFoam</span></a>). Each
 distribution cell is matched to the <strong>nearest profile cell</strong> along the
 tube (component <code class="docutils literal notranslate"><span class="pre">direction</span></code> of its cell centre), within a tolerance of
-<code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code> (default 1e-3) times the smallest profile cell
-spacing; that profile cell gives the translational temperatures, the
+<code class="docutils literal notranslate"><span class="pre">matchTolerance</span></code> (default 1e-3) times the smallest positive profile
+cell spacing (repeated positions left out); that profile cell gives the translational temperatures, the
 densities and the electrons used by the line shapes. The cell index
 <span class="math notranslate nohighlight">\(k\)</span> is then that of the distribution file.</p>
 <p>The position of the shock is not changed: <span class="math notranslate nohighlight">\(x\)</span> is the coordinate of
@@ -761,11 +769,14 @@ integrated); <span class="math notranslate nohighlight">\(P_\mathrm{cyl}(0) = 1\
 <li><p>the line escape factor <span class="math notranslate nohighlight">\(\Lambda(\tau_0, a)\)</span>, the integral of
 <span class="math notranslate nohighlight">\(P_\mathrm{cyl}\)</span> over the Voigt line profile, with
 <span class="math notranslate nohighlight">\(\tau_0\)</span> the optical radius at line centre and <span class="math notranslate nohighlight">\(a\)</span> the
-Voigt damping parameter, tabulated in <code class="docutils literal notranslate"><span class="pre">escapeCylinder.table</span></code>.</p></li>
+Voigt damping parameter, tabulated in <code class="docutils literal notranslate"><span class="pre">escapeCylinder.table</span></code>
+(<code class="docutils literal notranslate"><span class="pre">src/lagrangian/DSMC/radiationCoupling/database/multipletTables</span></code> of
+the DSMC repository).</p></li>
 </ul>
 <p>The pure-geometry quadrature is
-<code class="docutils literal notranslate"><span class="pre">src/lagrangian/DSMC/radiation/database/sources/escape_cylinder.py</span></code>
-of the DSMC repository. The coupling design of the two codes (one-way
+<code class="docutils literal notranslate"><span class="pre">src/lagrangian/DSMC/radiationCoupling/database/sources/escape_cylinder.py</span></code>
+of the DSMC repository (<code class="docutils literal notranslate"><span class="pre">radiation/database</span></code> before the directory was
+renamed <code class="docutils literal notranslate"><span class="pre">radiationCoupling</span></code>). The coupling design of the two codes (one-way
 transport in 2-D and 3-D, the radiation-to-DSMC feedback) is described
 in <code class="docutils literal notranslate"><span class="pre">docs/RADIATION_COUPLING_SPEC.md</span></code> of this repository; the parts of
 it that are not listed above are plans, not code of radiationFoam. See

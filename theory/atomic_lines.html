@@ -668,10 +668,14 @@ population).</p>
 <span class="math notranslate nohighlight">\(g_u^{\mathrm{line}}/g(l)\)</span> allow a level list in which fine-structure
 levels are lumped into one level while the lines stay resolved: the line
 then sees the share <span class="math notranslate nohighlight">\(g_u^{\mathrm{line}}/g(u)\)</span> of the lumped level’s
-states. In the shipped files every level is J-resolved and the line
-weights equal the level weights (checked on all four atomic files), so
+states. In the shipped files the line weights equal the level weights
+(checked on 2026-12-22 on the eleven atomic files with lines, N I, N II,
+O I, O II, C I, C II, He I, He II, Ar I, Ar II and H I, 12 224 lines), so
 the ratios are one and the forms reduce to those of
-<a class="reference internal" href="foundations.html"><span class="doc">Spectral quantities and conventions</span></a>.</p>
+<a class="reference internal" href="foundations.html"><span class="doc">Spectral quantities and conventions</span></a>: every level is J-resolved, except the shells
+of H I (40 levels, <span class="math notranslate nohighlight">\(n \ge 2\)</span>) and He II (20 levels), lumped per
+principal quantum number <span class="math notranslate nohighlight">\(n\)</span> (<span class="math notranslate nohighlight">\(g = 2n^2\)</span>), whose lines join
+two shells and carry the weights of the two shells.</p>
 </section>
 <section id="multiplets">
 <h3>Multiplets<a class="headerlink" href="#multiplets" title="Link to this heading"></a></h3>
@@ -740,12 +744,19 @@ population. Then, line by line:</p>
 <li><p>A line whose upper level lies above the bound limit,
 <span class="math notranslate nohighlight">\(E_u &gt; E_b\)</span> (the lowered ionisation limit returned by the
 population model), is skipped: the upper level is not a bound state.</p></li>
-<li><p>A line farther than <span class="math notranslate nohighlight">\(100\max(w_L, w_D) + \Delta\lambda\)</span> from the
-grid is skipped (<span class="math notranslate nohighlight">\(w_L\)</span>, <span class="math notranslate nohighlight">\(w_D\)</span> the Lorentz and Doppler
-widths below).</p></li>
+<li><p>A line farther than <span class="math notranslate nohighlight">\(\max(100\max(w_L, w_D), h) + \Delta\lambda\)</span>
+from the grid is skipped (<span class="math notranslate nohighlight">\(w_L\)</span>, <span class="math notranslate nohighlight">\(w_D\)</span> the Lorentz and
+Doppler widths below, <span class="math notranslate nohighlight">\(h\)</span> the half range of the footprint): a
+test only, it removes no line that reaches the grid.</p></li>
 <li><p>Otherwise the profile is placed on the grid points of its footprint,
-<span class="math notranslate nohighlight">\(\pm 25\)</span> Voigt widths, each point receiving the profile integral
-over its own bin (<a class="reference internal" href="line_shapes.html"><span class="doc">Line shapes and broadening</span></a>).</p></li>
+<span class="math notranslate nohighlight">\(|\lambda - \lambda_0| \le\)</span> <code class="docutils literal notranslate"><span class="pre">lineWingExtent</span></code> Voigt widths
+(default 1000 since 2026-11-16, 25 before; <code class="docutils literal notranslate"><span class="pre">lineWingExtent</span> <span class="pre">none</span></code>: the
+whole grid) and at most <span class="math notranslate nohighlight">\(\lambda_0/2\)</span> (since 2026-12-22; it binds
+where <span class="math notranslate nohighlight">\(w_V &gt; 5\times10^{-4}\lambda_0\)</span>: the far-infrared lines
+between high levels, e.g. of H I, He II and C I, and hydrogenic lines at
+high <span class="math notranslate nohighlight">\(n_e\)</span>), normalised there, each point
+receiving the profile integral over its own bin
+(<a class="reference internal" href="line_shapes.html"><span class="doc">Line shapes and broadening</span></a>).</p></li>
 </ol>
 <p>Note that the bound limit is <span class="math notranslate nohighlight">\(E_b = E_{\mathrm{ion}} - \Delta
 E_{\mathrm{ion}}\)</span> with <span class="math notranslate nohighlight">\(E_{\mathrm{ion}}\)</span> the entry
@@ -809,7 +820,9 @@ In the Stark width, <span class="math notranslate nohighlight">\(n_e\)</span> [m
 density, <span class="math notranslate nohighlight">\(T_e\)</span> the cell electron temperature, or the temperature of
 the population model when the cell gives none, and <span class="math notranslate nohighlight">\(n_S\)</span> the entry
 <code class="docutils literal notranslate"><span class="pre">starkExponent</span></code> (1/3 for most N and O lines, Park 1982 as quoted by
-Johnston 2006); <span class="math notranslate nohighlight">\(n_e = 0\)</span> gives no Stark broadening. The natural
+Johnston 2006); <span class="math notranslate nohighlight">\(n_e = 0\)</span> gives no Stark broadening, and so does
+<span class="math notranslate nohighlight">\(T_e = 0\)</span> for <span class="math notranslate nohighlight">\(n_S \ne 0\)</span> (the ions’ <span class="math notranslate nohighlight">\(n_S = -1/2\)</span> divided
+by zero before 2026-12-22, see <a class="reference internal" href="line_shapes.html"><span class="doc">Line shapes and broadening</span></a>). The natural
 width uses the decay rate of each level,</p>
 <div class="math notranslate nohighlight">
 \[\Gamma_x = \sum_{\text{lines leaving } x}

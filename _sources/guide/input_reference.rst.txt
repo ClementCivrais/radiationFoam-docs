@@ -287,6 +287,20 @@ rotational temperatures, from the cell state.
        that received no parcel keep 0 when the file has a ``coverage``
        entry). Any other value: FatalIOError.
      - ``cellDistribution.C``
+   * - ``fillNormalisation``
+     - word
+     - ``coveredLevels``
+     - Scale :math:`s` of the ``boltzmannFill`` populations (since
+       2026-12-22): ``coveredLevels``,
+       :math:`s = \sum n_D/\sum w\,n_B` over the levels of the DSMC ladder
+       (covered by an entry, or carried without a parcel), :math:`n_B`
+       their Boltzmann populations of the fill, :math:`w` the nuclear-spin
+       weight of the lines of a level when the populations hold the
+       weights (``diatomicBands``; 1 otherwise), so that the filled levels
+       continue the sampled populations per state; ``partitionFunction``,
+       :math:`s = 1` (the fill before, normalised by the radiationFoam
+       partition function alone). Any other value: FatalIOError.
+     - ``cellDistribution.C``
    * - ``nuclearSpinWeights``
      - word
      - ``inLines``
@@ -314,7 +328,8 @@ rotational temperatures, from the cell state.
      - fileName
      - ``"<case>/postProcessing/radiationFoam/cellDistributionFill.csv"``
      - CSV file of the ``boltzmannFill`` diagnostics: one row per call
-       (cell, species, window), with the filled share of the emission.
+       (cell, species, window), with the filled share of the emission and
+       the scale :math:`s` of the fill.
        Expanded; relative to the case.
      - ``cellDistribution.C``
 
@@ -667,6 +682,16 @@ diameter), with radiance
      - required
      - Slab thickness :math:`D`, the tube diameter (EAST: 0.1016).
      - ``shockTube1D.C``
+   * - ``negativeAbsorption``
+     - ``keep`` / ``zero``
+     - ``keep``
+     - A net :math:`\kappa_\lambda < 0` (gain) is kept (the slab formula
+       then amplifies; :math:`\kappa D < -700` stops the run) or set to 0
+       (radiance :math:`j_\lambda D` there, and the
+       ``absorption_<window>.bin`` of ``writeCoefficients`` holds 0). The
+       number of points with gain and the smallest :math:`\kappa D` are
+       reported.
+     - ``shockTube1D.C``
    * - ``windows``
      - dict
      - required
@@ -906,14 +931,19 @@ A row with another number of values than the header is a FatalIOError.
      - word
      - ``x``
      - Component of the cell centres of the ``cells`` file matched to the
-       profile positions: ``x``, ``y`` or ``z``.
+       profile positions: ``x``, ``y`` or ``z``. The short form (a
+       ``profile { case ...; }`` with ``populationModel cellDistribution``
+       and no ``distribution`` entry) fills it from the ``direction`` of
+       the profile (since 2026-12-22; ``x`` before).
      - ``shockTube1D.C``
    * - ``matchTolerance``
      - scalar [-]
      - 1e-3
      - Each distribution cell is matched to the nearest profile cell; the
        distance must be below ``matchTolerance`` times the smallest
-       profile cell spacing (FatalIOError otherwise).
+       positive profile cell spacing (positions that repeat are left out;
+       ``matchTolerance`` x 1 m if no spacing is positive; FatalIOError
+       otherwise).
      - ``shockTube1D.C``
 
 The ``cells`` file is read line by line (``#`` comments skipped): cell

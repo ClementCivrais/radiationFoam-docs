@@ -103,11 +103,21 @@ term
 
 .. math::
 
-   \Delta E_{\mathrm{ion}} = 2.9\times10^{-8}\,
+   \Delta E_{\mathrm{ion}} = (1 + z)\,2.9\times10^{-8}\,
      \sqrt{\frac{n_e\,[\mathrm{cm^{-3}}]}{T_e}}\;e
      \quad [\mathrm{J}],
 
-(:math:`n_e` in m\ :sup:`-3` divided by :math:`10^6`), which gives the
+(:math:`n_e` in m\ :sup:`-3` divided by :math:`10^6`), :math:`z` the charge
+number of the species (``continuumCoeffs/chargeNumber`` of its dictionary,
+0 if absent). This is the Debye-Hückel lowering
+:math:`(z+1)\,e^2/(4\pi\varepsilon_0\lambda_D)` of the ionisation of a
+species of charge :math:`z`, with the Debye length of the electrons and the
+singly charged ions at :math:`T_e` (Griem 1962; Capitelli et al. 2012;
+2.9e-8 is the rounded 2.951e-8). Before 2026-12-22 the ions took the
+neutral value: the limits of N\ :sup:`+`, O\ :sup:`+`, C\ :sup:`+`,
+He\ :sup:`+` and Ar\ :sup:`+` were lowered half as much (the least-bound
+levels of C II, 81-105 cm\ :sup:`-1` below its limit, are now cut from
+:math:`n_e \approx 10^{21}` m\ :sup:`-3` at 10 000 K). This gives the
 bound limit
 
 .. math::
@@ -124,7 +134,8 @@ apply this one rule (``radiationPopulationModel::electronTemperature`` and
 without an ionisation energy (``ionisationEnergy`` :math:`\le 0`, e.g. every
 diatomic radiator) has no bound limit at all. For example, at
 :math:`n_e = 10^{21}` m\ :sup:`-3` and :math:`T_e = 10^4` K the lowering
-is :math:`9.2\times10^{-3}` eV.
+is :math:`9.2\times10^{-3}` eV for a neutral and :math:`1.8\times10^{-2}`
+eV for a singly charged ion.
 
 .. note::
 
@@ -135,15 +146,18 @@ is :math:`9.2\times10^{-3}` eV.
    the ground-state absorption lines to the levels within 0.92 eV of the
    limit (``verification/library/repro_docsweep.py``, case D2).
 
-The **level cut** keeps the levels of the file up to the last one, in file
-order, with :math:`E_i < E_b`:
+The **level cut** keeps every level with :math:`E_i < E_b`, each level
+tested on its own, whatever the order of the levels in the file (the
+atomic files are sorted by energy; until 2026-12-22 this page and
+``boltzmannTemperatures.H`` described the cut as the levels up to the
+last one, in file order, below :math:`E_b`, the same set for a sorted
+file):
 
 .. math::
 
-   N_b = \max\{\,i : E_i < E_b\,\}.
+   B = \{\,i : E_i < E_b\,\}.
 
-The atomic files are sorted by energy, so this is the set of levels below
-:math:`E_b`. The cut applies also when :math:`n_e = 0`: then
+The cut applies also when :math:`n_e = 0`: then
 :math:`\Delta E_{\mathrm{ion}} = 0` and :math:`E_b = E_{\mathrm{ion}}`,
 so the autoionising levels at or above the ionisation limit, which the
 NIST ASD files list (Kramida et al., 2024; 55 of the 366 N I levels, 346 of
@@ -157,13 +171,16 @@ The populations are the Boltzmann distribution over the kept levels:
 
 .. math::
 
-   Q = \sum_{i \le N_b} g_i\,\exp\!\left(-\frac{E_i}{k_B T_{\mathrm{el}}}\right),
+   Q = \sum_{i \in B} g_i\,\exp\!\left(-\frac{E_i - E_{\min}}{k_B T_{\mathrm{el}}}\right),
 
 .. math::
 
-   n_i = n_s\,\frac{g_i\,\exp(-E_i/k_B T_{\mathrm{el}})}{Q}
-   \quad (i \le N_b),
-   \qquad n_i = 0 \quad (i > N_b).
+   n_i = n_s\,\frac{g_i\,\exp(-(E_i - E_{\min})/k_B T_{\mathrm{el}})}{Q}
+   \quad (i \in B),
+   \qquad n_i = 0 \quad (i \notin B),
+
+with :math:`E_{\min}` the lowest level energy of the file (0 for the
+database files).
 
 :math:`Q` is the truncated sum over the levels of the data file, with no
 asymptotic hydrogenic tail. The cut matters at high temperature: without
@@ -218,9 +235,13 @@ with the energy parts given by ``diatomicBands`` for each level
    \qquad x = v + \tfrac12.
 
 :math:`G_s(v)` includes the zero-point energy, and :math:`g_i` is the
-weight of the level (:doc:`/theory/diatomic_bands`). The rotational energy
-of the populations is :math:`B_v J(J+1)` only (no centrifugal or
-spin-splitting terms, which the line positions do include).
+weight of the level (:doc:`/theory/diatomic_bands`). For band types 1-6
+the rotational energy of the populations is :math:`B_v J(J+1)` only (no
+centrifugal or spin-splitting terms, which the line positions do
+include). The levels of type-7 bands are the spin components of the
+effective Hamiltonian, and their :math:`E_{\mathrm{rot}}` is the term
+value :math:`F` itself (centrifugal, spin-orbit, spin-rotation and
+spin-spin terms included), the energy of the line positions.
 
 The partition function is summed over **all** electronic states of the
 molecule file, with the rotational sum over the bound :math:`J`
@@ -244,7 +265,53 @@ summed term by term (the factors :math:`\exp(-2a(J+1))`,
 :math:`J` or a term below :math:`10^{-17}` of the sum.
 The :math:`v`-sum stops at the first :math:`v` with :math:`G > D_0` or
 :math:`G` below the previous :math:`G`, and a term counts only if
-:math:`B_s(v) > 0`. Before 2026-12-02 the rotational sum was its integral
+:math:`B_s(v) > 0`.
+
+For the states of type-7 bands the rigid-rotor term
+:math:`g_{e,s} Q_{\mathrm{rot}}` of each :math:`(s, v)` is replaced by the
+exact sum over the levels the model has (since 2026-12-22),
+
+.. math::
+
+   g_{e,s} Q_{\mathrm{rot}} \;\to\; \sum_{i \in (s,v)} g_i w_i
+       \exp\!\left(-\frac{F_i}{k_B T_{\mathrm{rot}}}\right),
+
+over every bound level (:math:`N \le N_{\max}` of the band type, every
+spin component, :math:`g_i = (2 - \delta_{0,\Lambda})(2J+1)`), whether a
+line uses it or not. :math:`w_i` is the nuclear-spin factor that the
+type-7 lines of the level carry: for a :math:`\Sigma` level of a
+homonuclear molecule (column 21 :math:`= \pm 1`) the weight of the
+symmetry of its parity in the g or u state, :math:`2(I+1)/(2I+1)` (s) and
+:math:`2I/(2I+1)` (a) for bosons, the other way round for fermions; 1 for a
+heteronuclear molecule and on :math:`\Lambda > 0` (e and f merged). For
+:sup:`12`\ C\ :sub:`2` X, b, D and :sup:`16`\ O\ :sub:`2`\ :sup:`+` b
+(:math:`I = 0`) the weights are 2 and 0, so that the populations of the
+lines sum to :math:`n_s` (integration of 2026-12-22; before, these sums held
+every level with :math:`w = 1`: :math:`Q` of C\ :sub:`2` lower by
+:math:`3 \times 10^{-5}` at 10 000 K and :math:`1.8 \times 10^{-4}` at
+20 000 K, nothing below 1000 K, where the alternating part of the sum
+vanishes). The rigid-rotor term that the exact sum replaces is the one of
+the formula above, with the nuclear-spin sign of the state if it has one. ``diatomicBands`` keeps these levels and gives the
+population model the difference to the rigid-rotor terms per cell
+(``radiationPopulationModel::partitionCorrection``). The populations are
+then the Boltzmann distribution over the energies of the levels, normalised
+to :math:`n_s`, and :math:`(n_l/g_l)/(n_u/g_u) = \exp(h c\nu/k_B T)` still
+holds for every line at equilibrium. With :math:`Q_{\mathrm{rot}}` alone
+the populations of a type-7 :math:`(s, v)` summed to 1.01-1.04 of its
+share at 5000-20 000 K (the :math:`-D N^2(N+1)^2` term lowers the high-N
+levels) and to 1.12 for O\ :sub:`2`\ :sup:`+` X :sup:`2`\ :math:`\Pi_g`,
+:math:`v = 0`, at 300 K (the spin-orbit splitting, :math:`\cosh(A/2k_B T)`).
+Renormalising each :math:`(s, v)` to its rigid-rotor share instead would
+break the Boltzmann ratio between the levels of different
+:math:`(s, v)`, i.e. Kirchhoff's law of the lines at equilibrium.
+``cellDistribution`` with ``missingLevels boltzmannFill`` takes the same
+:math:`Q` (``radiationPopulationModel::diatomicPartitionFunction``; the
+rigid-rotor form before the integration of 2026-12-22, filled type-7 levels
+1-4 % above boltzmannTemperatures with ``fillNormalisation
+partitionFunction``; the default ``coveredLevels`` scale does not depend
+on :math:`Q`).
+
+Before 2026-12-02 the rotational sum was its integral
 :math:`(k_B T_{\mathrm{rot}}/B)\,[1 - \exp(-D/k_B T_{\mathrm{rot}})]`
 (the form of PICLas), which omits the end terms
 :math:`1/3 + a/15 + \dots` (Mulholland 1928): every population was too
@@ -456,7 +523,7 @@ level selection of the writer). The entry ``missingLevels`` of
 
   .. math::
 
-     n_i = n_s\,\frac{g_i\,\exp(-E_i/k_B T_{\mathrm{el}})}{Q(T_{\mathrm{el}})},
+     n_i = s\,n_s\,\frac{g_i\,\exp(-E_i/k_B T_{\mathrm{el}})}{Q(T_{\mathrm{el}})},
 
   with :math:`T_{\mathrm{el}} \ge 10` K required (fatal error otherwise).
   For an atom, :math:`Q` sums over **all** levels of the file below the
@@ -470,6 +537,42 @@ level selection of the writer). The entry ``missingLevels`` of
 
 Sampled levels keep their populations untouched; the filled populations
 are not renormalised either (their sum is reported).
+
+The scale :math:`s` (entry ``fillNormalisation``, since 2026-12-22)
+anchors the fill on the DSMC populations. With ``coveredLevels``
+(default)
+
+.. math::
+
+   s = \frac{\sum_{i \in D} n_{D,i}}{\sum_{i \in D} w_i\,n_{B,i}},
+
+over the set :math:`D` of the levels of the DSMC ladder: the levels
+covered by an entry, with their sampled populations :math:`n_{D,i}`, and
+the carried levels that received no parcel (:math:`n_{D,i} = 0`, see
+below; for an atom only the levels below the bound limit), with
+:math:`n_{B,i}` the populations of the formula above at :math:`s = 1`.
+The filled levels then continue the sampled populations per state.
+:math:`w_i` is the nuclear-spin weight that the lines of level :math:`i`
+carry in their alternation factor (``diatomicBands``: the factor AF of a
+:math:`\Lambda = 0` level of a homonuclear state, 1 otherwise) when the
+populations of the species hold the weights (``nuclearSpinWeights
+inPopulations``, the statement of every dsmcFoam file of N\ :sub:`2`,
+O\ :sub:`2` and H\ :sub:`2`): :math:`n_{D,i}` then holds the weight,
+:math:`n_{B,i}` does not and its lines keep AF. For
+:sup:`16`\ O\ :sub:`2` (nuclear spin 0) :math:`w_i = 2` on every level of
+the file, and the ratio without it would be twice the scale. Otherwise
+(``diatomicLines``, whose :math:`g_i` hold the weight in both
+populations; populations without the weights; atoms) :math:`w_i = 1`. With
+``partitionFunction``, :math:`s = 1`: the fill is normalised by the
+radiationFoam partition function alone, and a DSMC ladder holding fewer
+states than the radiationFoam levels (or more) leaves its populations per
+state above (or below) the fill by :math:`Q/Q_{\mathrm{DSMC}}`. In the
+dsmcFoam heat baths of 2026-12-22, O\ :sub:`2` at 10 000 K (``O2.dat``
+holds X and B only, 0.73 of the DSMC electronic partition function) gave
+a Schumann-Runge emission 1.08 times the Boltzmann value with
+:math:`s = 1`, and the 31 DSMC shells of H at 15 000 K left 0.198
+:math:`n_s` to the fill of the shells :math:`n = 32`-40. Without a level
+in :math:`D` (an empty distribution), :math:`s = 1`.
 
 The ``coverage`` entry separates a level the DSMC ladder does **not**
 carry from a level it carries but that received no parcel in the
@@ -493,7 +596,7 @@ appends a row to the CSV file ``fillReport`` (default
 .. code-block:: text
 
    cell,species,lambdaMin_nm,lambdaMax_nm,levels,sampled_entries,filled_levels,
-   filled_population_fraction,j_filled,j_total,filled_emission_fraction
+   filled_population_fraction,j_filled,j_total,filled_emission_fraction,fill_scale
 
 ``filled_population_fraction`` is the filled population over :math:`n_s`;
 ``j_filled`` and ``j_total`` [W m\ :sup:`-3` sr\ :sup:`-1`] are

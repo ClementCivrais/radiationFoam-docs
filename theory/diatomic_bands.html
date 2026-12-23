@@ -574,9 +574,18 @@ from temperatures or from the sampled distribution
 (<a class="reference internal" href="populations.html"><span class="doc">Level populations</span></a>).</p>
 <section id="systems-in-the-database">
 <h2>Systems in the database<a class="headerlink" href="#systems-in-the-database" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">src/radiation/database/molecules</span></code> holds four molecule files
-(<a class="reference internal" href="database.html"><span class="doc">The spectroscopic database</span></a>). Every band of a file is computed; there is no
-band selection in the dictionary.</p>
+<p><code class="docutils literal notranslate"><span class="pre">src/radiation/database/molecules</span></code> holds the band files of
+N<sub>2</sub>, N<sub>2</sub><sup>+</sup>, NO and O<sub>2</sub> (the air systems of
+the verified version, table below), of H<sub>2</sub> (since 2026-11-28) and
+of CN, CO, CO<sup>+</sup>, C<sub>2</sub> and O<sub>2</sub><sup>+</sup> (since
+2026-12-02, with the NO infrared, 11000 Å, Heath and Ogawa systems and the
+N<sub>2</sub><sup>+</sup> second negative system added to <code class="docutils literal notranslate"><span class="pre">NO.dat</span></code> and
+<code class="docutils literal notranslate"><span class="pre">N2plus.dat</span></code>); the systems added after the verified version, their types
+and their sources are listed in <code class="docutils literal notranslate"><span class="pre">src/radiation/database/README.md</span></code>
+(“Molecular files”) (<a class="reference internal" href="database.html"><span class="doc">The spectroscopic database</span></a>). Every band of a file is
+computed, unless the species dictionary selects a subset of the band
+systems with <code class="docutils literal notranslate"><span class="pre">bands</span> <span class="pre">(...)</span></code> (<code class="docutils literal notranslate"><span class="pre">diatomicBands.H</span></code>): the records of the
+other bands are then dropped, as in a copy of the file without them.</p>
 <table class="docutils align-default">
 <colgroup>
 <col style="width: 12.0%" />
@@ -698,9 +707,15 @@ band selection in the dictionary.</p>
 </tr>
 </tbody>
 </table>
-<p>The <strong>transition type</strong> (1 to 6) selects the rotational structure: the
+<p>The <strong>transition type</strong> (1 to 7) selects the rotational structure: the
 term-value formulas and the Hoenl-London factors. It is chosen from the
-term symbols of the two states (section “Rotational structure” below).</p>
+term symbols of the two states (section “Rotational structure” below).
+Type 7 (since 2026-12-02; every band of the CN, CO, CO<sup>+</sup>,
+C<sub>2</sub> and O<sub>2</sub><sup>+</sup> files and NO Ogawa) takes the term
+values and the Hoenl-London factors of any band with <span class="math notranslate nohighlight">\(S' = S'' \le
+5/2\)</span> and <span class="math notranslate nohighlight">\(|\Delta\Lambda| \le 1\)</span> from one effective Hamiltonian per
+state, diagonalised at every <span class="math notranslate nohighlight">\(J\)</span> (<code class="docutils literal notranslate"><span class="pre">diatomicBands.H</span></code>; checked by
+<code class="docutils literal notranslate"><span class="pre">verification/generalBands</span></code>).</p>
 </section>
 <section id="data-of-a-molecule-file">
 <h2>Data of a molecule file<a class="headerlink" href="#data-of-a-molecule-file" title="Link to this heading"></a></h2>
@@ -711,7 +726,13 @@ term symbols of the two states (section “Rotational structure” below).</p>
 <span class="math notranslate nohighlight">\(A\)</span> (spin-orbit constant) and <span class="math notranslate nohighlight">\(\Lambda\)</span>. Energies are in
 cm<sup>-1</sup> in the file and in J in the code; <span class="math notranslate nohighlight">\(g_e =
 (2S+1)(2-\delta_{0,\Lambda})\)</span>. Per band: upper and lower state, type and
-an integer multiplier <code class="docutils literal notranslate"><span class="pre">smf</span></code> (1 in every shipped file). Per vibrational
+an integer multiplier <code class="docutils literal notranslate"><span class="pre">smf</span></code> (1 in every shipped file). The two states
+of a type-7 band carry 21 values: the 17 above, then the spin-spin and
+spin-rotation constants <span class="math notranslate nohighlight">\(\lambda\)</span> and <span class="math notranslate nohighlight">\(\gamma\)</span>
+[cm<sup>-1</sup>], the reflection symmetry (+1 <span class="math notranslate nohighlight">\(\Sigma^+\)</span>, -1
+<span class="math notranslate nohighlight">\(\Sigma^-\)</span>, 0 for <span class="math notranslate nohighlight">\(\Lambda &gt; 0\)</span>) and the g/u symmetry (+1,
+-1, 0 heteronuclear) (<code class="docutils literal notranslate"><span class="pre">database/README.md</span></code>, “Type 7 and 21-value
+states”). Per vibrational
 band <span class="math notranslate nohighlight">\((v', v'')\)</span>, one row of the transition table: the squared
 electronic transition moment <span class="math notranslate nohighlight">\(R_e^2\)</span> [(e a<sub>0</sub>)<sup>2</sup>]
 and the Franck-Condon factor <span class="math notranslate nohighlight">\(q_{v'v''}\)</span>. The format is in
@@ -810,13 +831,15 @@ population per state <span class="math notranslate nohighlight">\(n_l/g_l\)</spa
 <section id="which-lines-are-placed">
 <h3>Which lines are placed<a class="headerlink" href="#which-lines-are-placed" title="Link to this heading"></a></h3>
 <p>At construction a line is kept only if its strength and <span class="math notranslate nohighlight">\(\tilde\nu\)</span>
-are positive. Per cell, with <code class="docutils literal notranslate"><span class="pre">boltzmannTemperatures</span></code> a line is placed
-only if <span class="math notranslate nohighlight">\(\epsilon_{ul} \ge 10^{-25}\)</span> in the code’s units before the
+are positive. Per cell, a line is placed with its emission and absorption
+if <span class="math notranslate nohighlight">\(\epsilon_{ul} \ge 10^{-25}\)</span> in the code’s units before the
 division by <span class="math notranslate nohighlight">\(10^{10}\)</span> (i.e. <span class="math notranslate nohighlight">\(10^{-35}\)</span> W m<sup>-3</sup>
-sr<sup>-1</sup>), its absorption included. With <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> a line
-below that emission threshold (an empty or unsampled upper level) is
-still placed for its absorption alone when <span class="math notranslate nohighlight">\(|k_{ul}|\)</span> passes the
-same threshold. The species is skipped in a cell with
+sr<sup>-1</sup>). A line below that emission threshold (an empty or
+unsampled upper level, a cold gas, <span class="math notranslate nohighlight">\(T_\mathrm{el} = 0\)</span>) is placed
+for its absorption alone when <span class="math notranslate nohighlight">\(|k_{ul}|\)</span> passes the same threshold,
+whatever the population model (since 2026-12-02; before, only
+<code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> did, and with <code class="docutils literal notranslate"><span class="pre">boltzmannTemperatures</span></code> a cold gas
+absorbed nothing). The species is skipped in a cell with
 <span class="math notranslate nohighlight">\(n_s &lt; 10\)</span> m<sup>-3</sup> or <span class="math notranslate nohighlight">\(T_{\mathrm{trans}} &lt; 10\)</span> K.</p>
 </section>
 </section>
@@ -908,13 +931,16 @@ forms, and Earls (1935) for <span class="math notranslate nohighlight">\(^2\Sigm
 eigenstate is matched to the closed-form root nearest in energy. With
 <span class="math notranslate nohighlight">\(Y = A/B_v\)</span>:</p>
 <ul>
-<li><p>type 3, <span class="math notranslate nohighlight">\(^2\Sigma\)</span>-<span class="math notranslate nohighlight">\(^2\Pi\)</span> (no centrifugal term):</p>
+<li><p>types 3, <span class="math notranslate nohighlight">\(^2\Sigma\)</span>-<span class="math notranslate nohighlight">\(^2\Pi\)</span>, and 5, <span class="math notranslate nohighlight">\(^2\Pi\)</span>-<span class="math notranslate nohighlight">\(^2\Pi\)</span>
+(Herzberg 1950, Eq. V,28):</p>
 <div class="math notranslate nohighlight">
 \[F_{1,2} = B_v\left[(J+\tfrac12)^2 - \Lambda^2
-  \mp \tfrac12\sqrt{4(J+\tfrac12)^2 + Y(Y-4)\Lambda^2}\right];\]</div>
+  \mp \tfrac12\sqrt{4(J+\tfrac12)^2 + Y(Y-4)\Lambda^2}\right]
+  - D_v (J + o)^4, \qquad o = 0\ (F_1),\ 1\ (F_2);\]</div>
+<p>before 2026-12-22 type 3 had no centrifugal term (its lines were off by
+about <span class="math notranslate nohighlight">\(4 D_v J^3\)</span>: NO <span class="math notranslate nohighlight">\(\gamma\)</span> 2.7 cm<sup>-1</sup> at
+<span class="math notranslate nohighlight">\(J = 50\)</span>, N<sub>2</sub><sup>+</sup> Meinel up to 2 nm at <span class="math notranslate nohighlight">\(J = 100\)</span>);</p>
 </li>
-<li><p>type 5, <span class="math notranslate nohighlight">\(^2\Pi\)</span>-<span class="math notranslate nohighlight">\(^2\Pi\)</span>: the same with
-<span class="math notranslate nohighlight">\(-D_v J^4\)</span> (<span class="math notranslate nohighlight">\(F_1\)</span>) and <span class="math notranslate nohighlight">\(-D_v (J+1)^4\)</span> (<span class="math notranslate nohighlight">\(F_2\)</span>);</p></li>
 <li><p>type 6, <span class="math notranslate nohighlight">\(^3\Pi\)</span>-<span class="math notranslate nohighlight">\(^3\Pi\)</span> (Budó):</p>
 <div class="math notranslate nohighlight">
 \[F_1 = B_v\left[J(J+1) - \sqrt{Z_1} - 2Z_2\right] - D_v (J-\tfrac12)^4,\]</div>

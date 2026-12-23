@@ -133,6 +133,14 @@ file written by the dsmcFoam function object
        get the Boltzmann population at the species :math:`T_{\mathrm{el}}`
        (levels the DSMC ladder does not carry only, when the file gives a
        coverage)
+   * - ``fillNormalisation``
+     - word
+     - ``coveredLevels``
+     - scale of the ``boltzmannFill`` populations: ``coveredLevels``,
+       :math:`\sum n_D/\sum w\,n_B` over the levels of the DSMC ladder
+       (:math:`w` the nuclear-spin weight of the lines of a level when the
+       populations hold the weights)
+       (:doc:`/theory/populations`); ``partitionFunction``: 1
    * - ``nuclearSpinWeights``
      - word
      - ``inLines``
@@ -163,6 +171,7 @@ file written by the dsmcFoam function object
    cellDistributionCoeffs
    {
        missingLevels   boltzmannFill;
+       fillNormalisation coveredLevels; // or partitionFunction
        nuclearSpinWeights inLines;     // or inPopulations
        halfIntegerLevels fromLadder;   // or byKey
        fillReport      "<case>/postProcessing/radiationFoam/cellDistributionFill.csv";
@@ -214,9 +223,9 @@ Outputs:
   :math:`n_s`, absent levels (count and keys), entries outside the level
   set, entries split by the DSMC weight and the density on states without
   a spectroscopic level, and with ``boltzmannFill`` the number of filled
-  levels and their population;
+  levels, their population and the scale of the fill;
 * ``fillReport`` CSV (``boltzmannFill``), header
-  ``cell,species,lambdaMin_nm,lambdaMax_nm,levels,sampled_entries,filled_levels,filled_population_fraction,j_filled,j_total,filled_emission_fraction``;
+  ``cell,species,lambdaMin_nm,lambdaMax_nm,levels,sampled_entries,filled_levels,filled_population_fraction,j_filled,j_total,filled_emission_fraction,fill_scale``;
 * log at the end (``boltzmannFill``): per species and window the number of
   rows, the range of filled levels, the aggregate filled share
   :math:`\sum j_{\mathrm{filled}}/\sum j_{\mathrm{total}}` and its

@@ -213,6 +213,12 @@ populations, widths and line placement are computed.
      - scalar
      - required
      - slab thickness :math:`D` [m], the tube diameter
+   * - ``negativeAbsorption``
+     - ``keep`` or ``zero``
+     - ``keep``
+     - a net :math:`\kappa_\lambda < 0` (gain) is kept or set to 0
+       (radiance :math:`j_\lambda D`; the written absorption holds 0
+       there)
    * - ``windows``
      - dictionary
      - required
@@ -277,9 +283,9 @@ populations, widths and line placement are computed.
    * - ``matchTolerance``
      - scalar
      - 1e-3
-     - matching tolerance as a fraction of the smallest profile cell
-       spacing; a distribution cell farther than that from its nearest
-       profile cell is a fatal error
+     - matching tolerance as a fraction of the smallest positive profile
+       cell spacing (repeated positions left out); a distribution cell
+       farther than that from its nearest profile cell is a fatal error
 
 Cell numbering: without ``distribution``, :math:`k` is the index of the
 profile cell sorted by :math:`x` (0 to :math:`N-1`); with it, :math:`k`

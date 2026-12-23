@@ -679,10 +679,14 @@ read-only for radiationFoam). It is loaded at run time:</p>
 <span class="w">            </span><span class="n">N</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="n">levelMap</span><span class="w"> </span><span class="s">"&lt;case&gt;/constant/N.levelMap"</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 <span class="w">            </span><span class="n">N2</span>
 <span class="w">            </span><span class="p">{</span>
-<span class="w">                </span><span class="n">electronicStateLabels</span><span class="w"> </span><span class="p">(</span><span class="n">X</span><span class="w"> </span><span class="n">A</span><span class="w"> </span><span class="n">B</span><span class="w"> </span><span class="n">W</span><span class="w"> </span><span class="n">Bp</span><span class="w"> </span><span class="n">ap</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="n">w</span><span class="w"> </span><span class="n">C</span><span class="p">);</span>
-<span class="w">                </span><span class="n">electronicStates</span><span class="w">      </span><span class="p">(</span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span><span class="w">  </span><span class="c1">// optional</span>
-<span class="w">                </span><span class="n">minEnergy</span><span class="w">             </span><span class="mi">0</span><span class="p">;</span><span class="w">          </span><span class="c1">// optional [eV]</span>
-<span class="w">                </span><span class="n">maxEnergy</span><span class="w">             </span><span class="mi">20</span><span class="p">;</span><span class="w">         </span><span class="c1">// optional [eV]</span>
+<span class="w">                </span><span class="c1">// one label per table state of the DSMC ladder, the</span>
+<span class="w">                </span><span class="c1">// state names of molecules/N2.dat where it has them</span>
+<span class="w">                </span><span class="n">electronicStateLabels</span>
+<span class="w">                </span><span class="p">(</span><span class="n">X1Sigma</span><span class="w"> </span><span class="n">A3Sigma</span><span class="w"> </span><span class="n">B3Pi</span><span class="w"> </span><span class="n">W3Delta</span><span class="w"> </span><span class="n">Bprime3Sigma</span><span class="w"> </span><span class="n">aprime1Sigma</span>
+<span class="w">                 </span><span class="n">a1Pi</span><span class="w"> </span><span class="n">w1Delta</span><span class="w"> </span><span class="n">C3Pi</span><span class="p">);</span>
+<span class="w">                </span><span class="n">electronicStates</span><span class="w">      </span><span class="p">(</span><span class="mi">0</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="mi">6</span><span class="w"> </span><span class="mi">8</span><span class="p">);</span><span class="w">  </span><span class="c1">// optional: X A B a C</span>
+<span class="w">                </span><span class="n">minEnergy</span><span class="w">             </span><span class="mi">0</span><span class="p">;</span><span class="w">            </span><span class="c1">// optional [eV]</span>
+<span class="w">                </span><span class="n">maxEnergy</span><span class="w">             </span><span class="mi">20</span><span class="p">;</span><span class="w">           </span><span class="c1">// optional [eV]</span>
 <span class="w">            </span><span class="p">}</span>
 <span class="w">        </span><span class="p">}</span>
 <span class="w">    </span><span class="p">}</span>
@@ -729,8 +733,9 @@ file), with extra entries radiationFoam ignores:</p></li>
 <span class="p">}</span>
 <span class="n">N2</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="p">...</span><span class="w"> </span><span class="n">levels</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="n">X</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="mf">1.2e18</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">);</span><span class="w"> </span><span class="p">...</span>
-<span class="w">    </span><span class="n">coverage</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="n">X</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">98</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">X</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">97</span><span class="p">)</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">);</span>
+<span class="w">    </span><span class="p">...</span><span class="w"> </span><span class="n">levels</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="n">X1Sigma</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span><span class="w"> </span><span class="mf">1.2e18</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">);</span><span class="w"> </span><span class="p">...</span>
+<span class="w">    </span><span class="n">coverage</span><span class="w"> </span><span class="p">(</span><span class="w"> </span><span class="p">(</span><span class="n">X1Sigma</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">98</span><span class="p">)</span><span class="w"> </span><span class="p">(</span><span class="n">X1Sigma</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">97</span><span class="p">)</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">);</span>
+<span class="w">    </span><span class="n">nuclearSpinWeights</span><span class="w"> </span><span class="n">inPopulations</span><span class="p">;</span><span class="w">   </span><span class="c1">// homonuclear species (below)</span>
 <span class="p">}</span>
 </pre></div>
 </div>
@@ -739,18 +744,100 @@ file), with extra entries radiationFoam ignores:</p></li>
 <h3>Matching DSMC levels to spectroscopic levels<a class="headerlink" href="#matching-dsmc-levels-to-spectroscopic-levels" title="Link to this heading"></a></h3>
 <p>The key of an entry is what <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> matches against the levels
 of the radiator (<code class="docutils literal notranslate"><span class="pre">radiationLevels</span></code>):</p>
-<ul class="simple">
+<ul>
 <li><p><strong>Atoms.</strong> A DSMC atomic level may lump several levels of the atomic
 transition file. The writer reads a <em>level map</em> of the species (entry
 <code class="docutils literal notranslate"><span class="pre">levelMap</span></code>; one row per level of the DSMC ladder, generated in the DSMC
 repository) and writes the labels of the transition-file levels the DSMC
 level covers, e.g. <code class="docutils literal notranslate"><span class="pre">(6</span> <span class="pre">7</span> <span class="pre">8)</span></code>. Without a level map the writer uses
 <code class="docutils literal notranslate"><span class="pre">dsmc&lt;n&gt;</span></code> with a warning, and <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> refuses such a file
-rather than reading DSMC level n as radiation level n.</p></li>
+rather than reading DSMC level n as radiation level n. Level maps exist
+for N, O, N<sup>+</sup>, O<sup>+</sup>, H, H<sup>+</sup>, He, He<sup>+</sup>, C,
+C<sup>+</sup>, Ar, Ar<sup>+</sup>, Si and Si<sup>+</sup>
+(<code class="docutils literal notranslate"><span class="pre">radiationCoupling/database/levelMaps</span></code>;
+the He<sup>+</sup> n = 2 shell, J-resolved in the DSMC sources, maps to the
+lumped shell level of <code class="docutils literal notranslate"><span class="pre">atoms/He_II.dat</span></code>; H<sup>+</sup> is the single
+level of the bare proton).</p></li>
 <li><p><strong>Diatomics.</strong> The key is exactly (electronic state, v, J). The state
 label of DSMC state n is <code class="docutils literal notranslate"><span class="pre">electronicStateLabels[n]</span></code> and must be the
 label of the molecule file of the database; labels that are not valid
-words are written quoted (<code class="docutils literal notranslate"><span class="pre">&quot;B'&quot;</span></code>).</p></li>
+words are written quoted (<code class="docutils literal notranslate"><span class="pre">&quot;B'&quot;</span></code>). J is the rotational quantum number
+N of the DSMC ladder, counted from 0; the version-1 ladders of the
+<span class="math notranslate nohighlight">\(\Pi\)</span> and <span class="math notranslate nohighlight">\(\Delta\)</span> states also hold the levels
+<span class="math notranslate nohighlight">\(N&lt;\Lambda\)</span>, which exist in no line list and are read as levels
+outside the radiator (a share of about <span class="math notranslate nohighlight">\(B/kT\)</span> of the state).</p></li>
+<li><p><strong>Table states and Lambda-doublet components</strong> (since 2026-12-22). The
+version-1 ladder of a homonuclear species with the nuclear-spin
+alternation (C<sub>2</sub>, H<sub>2</sub>, H<sub>2</sub><sup>+</sup>,
+N<sub>2</sub>, N<sub>2</sub><sup>+</sup>, O<sub>2</sub>,
+O<sub>2</sub><sup>+</sup>, Si<sub>2</sub>) carries each
+<span class="math notranslate nohighlight">\(\Lambda&gt;0\)</span> state twice: the table state and, appended after the
+table states, its second Lambda-doublet component (same term and
+constants, half the electronic weight each, complementary J-parity
+weights). The writer maps every component to its table state: one entry
+per (table state, v, J), number density, parcel counts and weight <code class="docutils literal notranslate"><span class="pre">g</span></code>
+the sums of both components. <code class="docutils literal notranslate"><span class="pre">electronicStateLabels</span></code> gives one label
+per table state; <code class="docutils literal notranslate"><span class="pre">electronicStates</span></code> counts table states (the index of
+a component selects its table state). The table states of the ladders,
+with the state names of the molecule files where they have them (a state
+absent from the file keeps any label and stays out of
+<code class="docutils literal notranslate"><span class="pre">electronicStates</span></code>):</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 10.0%" />
+<col style="width: 50.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Species</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">electronicStateLabels</span></code></p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">electronicStates</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>N<sub>2</sub></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X1Sigma</span> <span class="pre">A3Sigma</span> <span class="pre">B3Pi</span> <span class="pre">W3Delta</span> <span class="pre">Bprime3Sigma</span> <span class="pre">aprime1Sigma</span> <span class="pre">a1Pi</span> <span class="pre">w1Delta</span> <span class="pre">C3Pi)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">6</span> <span class="pre">8)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>N<sub>2</sub><sup>+</sup></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X2Sigma</span> <span class="pre">A2Pi</span> <span class="pre">B2Sigma</span> <span class="pre">D2Pi)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">1</span> <span class="pre">2)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>O<sub>2</sub></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X3Sigma</span> <span class="pre">a1Delta</span> <span class="pre">b1Sigma</span> <span class="pre">c1Sigma</span> <span class="pre">Aprime3Delta</span> <span class="pre">A3Sigma</span> <span class="pre">B3Sigma)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">6)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>O<sub>2</sub><sup>+</sup></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X2Pi</span> <span class="pre">a4Pi</span> <span class="pre">A2Pi</span> <span class="pre">b4Sigma)</span></code></p></td>
+<td><p>all</p></td>
+</tr>
+<tr class="row-even"><td><p>C<sub>2</sub></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X1Sigma</span> <span class="pre">a3Pi</span> <span class="pre">b3Sigma</span> <span class="pre">A1Pi</span> <span class="pre">c3Su+</span> <span class="pre">d3Pi</span> <span class="pre">C1Pi)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">1</span> <span class="pre">2</span> <span class="pre">3</span> <span class="pre">5</span> <span class="pre">6)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>H<sub>2</sub></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X1Sigma</span> <span class="pre">B1Sigma</span> <span class="pre">c3Pi</span> <span class="pre">a3Sigma</span> <span class="pre">C1Pi)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">1</span> <span class="pre">3</span> <span class="pre">4)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>H<sub>2</sub>, 12-state ladder (hydrogen branches of 2026-12-01)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(X1Sigma</span> <span class="pre">B1Sigma</span> <span class="pre">c3Pi</span> <span class="pre">a3Sigma</span> <span class="pre">C1Pi</span> <span class="pre">Bp1Sigma</span> <span class="pre">d3Pi</span> <span class="pre">D1Pi)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(0</span> <span class="pre">1</span> <span class="pre">3</span> <span class="pre">4</span> <span class="pre">5</span> <span class="pre">6</span> <span class="pre">7)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Heteronuclear species have no components. For the molecule files built
+from the DSMC constants (CN, CO, CO<sup>+</sup>, C<sub>2</sub>,
+O<sub>2</sub><sup>+</sup>, NO<sup>+</sup>, SiO, SiN) the ladder index of each
+state is the column
+<code class="docutils literal notranslate"><span class="pre">dsmc_ladder_index</span></code> of <code class="docutils literal notranslate"><span class="pre">molecules/&lt;file&gt;_dsmc_states.csv</span></code>, whose
+header also gives the two entries ready to copy (<code class="docutils literal notranslate"><span class="pre">datac_index</span></code> is the
+row of the source table, not a ladder index).
+Before 2026-12-22 the writer gave the components their own labels: a
+file with one label per table state wrote half of every
+<span class="math notranslate nohighlight">\(\Lambda&gt;0\)</span> state (e.g. 0.499 of the N<sub>2</sub> first and second
+positive systems at equilibrium), two labels per state made
+<code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> stop on duplicate keys.</p>
+</li>
 </ul>
 <p><strong>Statistical weights.</strong> <span class="math notranslate nohighlight">\(n(n,v,J)\)</span> is the number density of the
 whole DSMC level, all its degenerate states. <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> splits an
@@ -765,6 +852,34 @@ level, such as the complete hydrogenic Rydberg shells of the atomic
 ladders), the split is <span class="math notranslate nohighlight">\(n_i=N g_i/g_D\)</span>: the same population per state
 over the whole DSMC level. The population left on states without a
 spectroscopic level is reported in the log.</p>
+<p><strong>Nuclear spin</strong> (since 2026-12-22). The DSMC level weight of a
+homonuclear species holds the ortho/para weight of its J parity
+(<span class="math notranslate nohighlight">\(g_e(2J+1)w(J)\)</span>; 14N<sub>2</sub>: <span class="math notranslate nohighlight">\(w\)</span> = 2/3, 1/3; H<sub>2</sub>:
+1/4, 3/4; 16O<sub>2</sub>: 0, 1), so the sampled number densities are the
+true populations and the line strengths must not apply the alternation
+factor again. The writer states it per species: <code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span>
+<span class="pre">inPopulations;</span></code> for a homonuclear species whose ladder weights alternate
+(every version-1 parity ladder and the version-2 homonuclear ladders),
+<code class="docutils literal notranslate"><span class="pre">inLines</span></code> for a homonuclear ladder without the alternation; heteronuclear
+species and atoms get no statement. <code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> uses the
+statement of the file for its species (a coefficient
+<code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code> that contradicts it is a fatal error) and the
+coefficient (default <code class="docutils literal notranslate"><span class="pre">inLines</span></code>) for a species without statement;
+<code class="docutils literal notranslate"><span class="pre">diatomicBands</span></code> then divides the populations of the
+<span class="math notranslate nohighlight">\(\Lambda = 0\)</span> levels of that species by the alternation factor.
+Levels filled by <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> hold no nuclear weight and keep the
+factor in their lines.</p>
+<p><strong>Energy check</strong> (since 2026-12-22). With the <code class="docutils literal notranslate"><span class="pre">energy</span></code> list of the file,
+<code class="docutils literal notranslate"><span class="pre">cellDistribution</span></code> compares, per electronic state of a diatomic, the DSMC
+energy of each entry above the DSMC ground level with the energy of its
+spectroscopic levels above the ground level of the molecule file
+(<span class="math notranslate nohighlight">\(T_e + G(0)\)</span> of the lowest state). The median difference over the
+low-lying entries of the state (<span class="math notranslate nohighlight">\(v \le 2\)</span>, <span class="math notranslate nohighlight">\(J \le 10\)</span>) is in
+the mapping report; beyond <code class="docutils literal notranslate"><span class="pre">energyTolerance</span></code> (default 0.1 eV, 0
+disables) it is a fatal error: a state label that names another state of
+the molecule file shifts every entry by the difference of the two
+<span class="math notranslate nohighlight">\(T_e + G(0)\)</span>. The low-lying entries are used because the two ladders
+extrapolate the constants differently at high <span class="math notranslate nohighlight">\(v\)</span> and <span class="math notranslate nohighlight">\(J\)</span>.</p>
 <p><strong>Half-integer J.</strong> The DSMC ladder of a doublet or quartet state
 (N<sub>2</sub><sup>+</sup>, NO) counts the rotational quantum number
 <span class="math notranslate nohighlight">\(N\)</span>; the levels of the band types 1-6 are labelled by half-integer
@@ -777,7 +892,10 @@ instead, for a file written per spectroscopic level. Two entries with one
 <p><strong>Levels the DSMC does not carry.</strong> Levels of the transition data with no
 entry get <span class="math notranslate nohighlight">\(n_i=0\)</span> (<code class="docutils literal notranslate"><span class="pre">missingLevels</span> <span class="pre">zero</span></code>, default) or a Boltzmann
 population at the species electronic temperature of the cell
-(<code class="docutils literal notranslate"><span class="pre">missingLevels</span> <span class="pre">boltzmannFill</span></code>). The <code class="docutils literal notranslate"><span class="pre">coverage</span></code> entry tells which
+(<code class="docutils literal notranslate"><span class="pre">missingLevels</span> <span class="pre">boltzmannFill</span></code>), scaled by default so that it continues
+the sampled populations per state (<code class="docutils literal notranslate"><span class="pre">fillNormalisation</span> <span class="pre">coveredLevels</span></code>:
+<span class="math notranslate nohighlight">\(\sum n_D/\sum w\,n_B\)</span> over the levels of the DSMC ladder, <span class="math notranslate nohighlight">\(w\)</span> the nuclear-spin weight
+of the lines of a level, <a class="reference internal" href="../theory/populations.html"><span class="doc">Level populations</span></a>). The <code class="docutils literal notranslate"><span class="pre">coverage</span></code> entry tells which
 levels the DSMC ladder carried in the averaging block: a carried level
 that received no parcel keeps its sampled value 0 and is never filled, so
 that the estimator stays unbiased. The filled share of the emission is

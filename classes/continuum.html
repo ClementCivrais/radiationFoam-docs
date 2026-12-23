@@ -818,8 +818,11 @@ the absorption by Kirchhoff’s law.</p>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>Electron-neutral bremsstrahlung is not included. Nothing is added when
-<span class="math notranslate nohighlight">\(T_e \le 0\)</span>.</p>
+<p>Electron-neutral bremsstrahlung is the separate class
+<code class="docutils literal notranslate"><span class="pre">freeFreeNeutral</span></code> (<code class="docutils literal notranslate"><span class="pre">src/radiation/continuum/derived/freeFreeNeutral</span></code>;
+with <code class="docutils literal notranslate"><span class="pre">photodetachment</span></code> and <code class="docutils literal notranslate"><span class="pre">diatomicBoundFree</span></code>, selected by
+<code class="docutils literal notranslate"><span class="pre">continuumProcesses</span></code>, see <a class="reference internal" href="../theory/continuum.html"><span class="doc">Continuum radiation</span></a>). Nothing is added
+when <span class="math notranslate nohighlight">\(T_e \le 0\)</span>.</p>
 </section>
 <section id="outputs">
 <h2>Outputs<a class="headerlink" href="#outputs" title="Link to this heading"></a></h2>

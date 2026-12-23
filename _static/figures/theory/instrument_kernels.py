@@ -36,7 +36,7 @@ def voigt_hw(s, wg, wl):
 
 
 def normalise(s, p):
-    return p / np.trapz(p, s)
+    return p / np.trapezoid(p, s)
 
 
 # ------------------------------------------------------------------ ILS

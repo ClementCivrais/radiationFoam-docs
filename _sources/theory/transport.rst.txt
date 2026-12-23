@@ -70,9 +70,17 @@ The code evaluates the slab formula with ``std::expm1``. For small
 round-off (relative error 2e-5 at :math:`\tau = 10^{-12}`, 11 % at
 :math:`10^{-16}`, by the script below), while ``-expm1(-tau)`` is
 accurate to round-off for every :math:`\tau > 0`. :math:`\kappa = 0`
-exactly gives :math:`I = jD`. A negative :math:`\kappa` (gain, an
-inverted pair of levels) is kept: the same formula then gives
-:math:`I = (j/|\kappa|)(e^{|\kappa|D} - 1) > jD`.
+exactly gives :math:`I = jD`. A negative net :math:`\kappa` (gain, an
+inverted pair of levels) is kept by default (``negativeAbsorption keep``):
+the same formula then gives
+:math:`I = (j/|\kappa|)(e^{|\kappa|D} - 1) > jD`, and
+:math:`\kappa D < -700` stops the run (the exponential leaves the range
+of the floating-point numbers). With ``negativeAbsorption zero`` a
+negative net :math:`\kappa` is set to 0 (:math:`I = jD` there), and the
+absorption written by ``writeCoefficients`` is that corrected
+:math:`\kappa` (since 2026-12-22; before, the uncorrected value). The
+number of points with gain and the smallest :math:`\kappa D` are
+reported in either case.
 
 .. figure:: /_static/figures/transport/slab_radiance.png
    :width: 55%
@@ -160,8 +168,8 @@ function object ``dsmcRadiationDistribution`` (directory with an index
 ``cells`` and files ``cell<k>``; :doc:`/guide/dsmcfoam_coupling`). Each
 distribution cell is matched to the **nearest profile cell** along the
 tube (component ``direction`` of its cell centre), within a tolerance of
-``matchTolerance`` (default 1e-3) times the smallest profile cell
-spacing; that profile cell gives the translational temperatures, the
+``matchTolerance`` (default 1e-3) times the smallest positive profile
+cell spacing (repeated positions left out); that profile cell gives the translational temperatures, the
 densities and the electrons used by the line shapes. The cell index
 :math:`k` is then that of the distribution file.
 
@@ -232,11 +240,14 @@ rate of the line is :math:`\Lambda A`. The DSMC class takes
 * the line escape factor :math:`\Lambda(\tau_0, a)`, the integral of
   :math:`P_\mathrm{cyl}` over the Voigt line profile, with
   :math:`\tau_0` the optical radius at line centre and :math:`a` the
-  Voigt damping parameter, tabulated in ``escapeCylinder.table``.
+  Voigt damping parameter, tabulated in ``escapeCylinder.table``
+  (``src/lagrangian/DSMC/radiationCoupling/database/multipletTables`` of
+  the DSMC repository).
 
 The pure-geometry quadrature is
-``src/lagrangian/DSMC/radiation/database/sources/escape_cylinder.py``
-of the DSMC repository. The coupling design of the two codes (one-way
+``src/lagrangian/DSMC/radiationCoupling/database/sources/escape_cylinder.py``
+of the DSMC repository (``radiation/database`` before the directory was
+renamed ``radiationCoupling``). The coupling design of the two codes (one-way
 transport in 2-D and 3-D, the radiation-to-DSMC feedback) is described
 in ``docs/RADIATION_COUPLING_SPEC.md`` of this repository; the parts of
 it that are not listed above are plans, not code of radiationFoam. See

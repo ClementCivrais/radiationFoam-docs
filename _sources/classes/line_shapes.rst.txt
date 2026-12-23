@@ -63,7 +63,9 @@ The only line shape (``derived/voigtWhitingOliveroLongbothum``).
   The core uses trapezoidal integrals on a fixed dimensionless grid and the
   wings use tail integrals. The profile is normalised over its chosen extent.
 * **Dictionary entry:** ``lineWingExtent`` in Voigt widths, default 1000.
-  Use ``none`` for the full line.
+  Use ``none`` for the full line. The footprint is at most
+  :math:`\lambda_0/2` on either side (since 2026-12-22,
+  :doc:`/theory/line_shapes`).
 
 Where it is used
 ~~~~~~~~~~~~~~~~

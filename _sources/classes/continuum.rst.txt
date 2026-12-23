@@ -236,8 +236,11 @@ Example (N\ :sup:`+`):
        continuumCoeffs { chargeNumber 1; }
    }
 
-Electron-neutral bremsstrahlung is not included. Nothing is added when
-:math:`T_e \le 0`.
+Electron-neutral bremsstrahlung is the separate class
+``freeFreeNeutral`` (``src/radiation/continuum/derived/freeFreeNeutral``;
+with ``photodetachment`` and ``diatomicBoundFree``, selected by
+``continuumProcesses``, see :doc:`/theory/continuum`). Nothing is added
+when :math:`T_e \le 0`.
 
 Outputs
 -------

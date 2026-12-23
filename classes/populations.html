@@ -708,7 +708,16 @@ get the Boltzmann population at the species <span class="math notranslate nohigh
 (levels the DSMC ladder does not carry only, when the file gives a
 coverage)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillNormalisation</span></code></p></td>
+<td><p>word</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">coveredLevels</span></code></p></td>
+<td><p>scale of the <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> populations: <code class="docutils literal notranslate"><span class="pre">coveredLevels</span></code>,
+<span class="math notranslate nohighlight">\(\sum n_D/\sum w\,n_B\)</span> over the levels of the DSMC ladder
+(<span class="math notranslate nohighlight">\(w\)</span> the nuclear-spin weight of the lines of a level when the
+populations hold the weights)
+(<a class="reference internal" href="../theory/populations.html"><span class="doc">Level populations</span></a>); <code class="docutils literal notranslate"><span class="pre">partitionFunction</span></code>: 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nuclearSpinWeights</span></code></p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">inLines</span></code>: the populations hold no nuclear-spin weight and the
@@ -717,7 +726,7 @@ lines keep the alternation factor; <code class="docutils literal notranslate"><s
 H<sub>2</sub>), the factor is divided out of each
 <span class="math notranslate nohighlight">\(\Lambda = 0\)</span> level of a line</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">halfIntegerLevels</span></code></p></td>
 <td><p>word</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">fromLadder</span></code>: a level of half-integer <span class="math notranslate nohighlight">\(J\)</span> (band types 1-6)
@@ -726,7 +735,7 @@ takes its population from the DSMC entries
 <code class="docutils literal notranslate"><span class="pre">byKey</span></code>: matched by its key, for a file written per
 spectroscopic level</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code></p></td>
 <td><p>fileName</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;case&gt;/postProcessing/</span></code>
 <code class="docutils literal notranslate"><span class="pre">radiationFoam/</span></code>
@@ -740,6 +749,7 @@ spectroscopic level</p></td>
 <span class="n">cellDistributionCoeffs</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="n">missingLevels</span><span class="w">   </span><span class="n">boltzmannFill</span><span class="p">;</span>
+<span class="w">    </span><span class="n">fillNormalisation</span><span class="w"> </span><span class="n">coveredLevels</span><span class="p">;</span><span class="w"> </span><span class="c1">// or partitionFunction</span>
 <span class="w">    </span><span class="n">nuclearSpinWeights</span><span class="w"> </span><span class="n">inLines</span><span class="p">;</span><span class="w">     </span><span class="c1">// or inPopulations</span>
 <span class="w">    </span><span class="n">halfIntegerLevels</span><span class="w"> </span><span class="n">fromLadder</span><span class="p">;</span><span class="w">   </span><span class="c1">// or byKey</span>
 <span class="w">    </span><span class="n">fillReport</span><span class="w">      </span><span class="s">"&lt;case&gt;/postProcessing/radiationFoam/cellDistributionFill.csv"</span><span class="p">;</span>
@@ -803,9 +813,9 @@ warning once per species (every absent level is then filled).</p>
 <span class="math notranslate nohighlight">\(n_s\)</span>, absent levels (count and keys), entries outside the level
 set, entries split by the DSMC weight and the density on states without
 a spectroscopic level, and with <code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code> the number of filled
-levels and their population;</p></li>
+levels, their population and the scale of the fill;</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fillReport</span></code> CSV (<code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code>), header
-<code class="docutils literal notranslate"><span class="pre">cell,species,lambdaMin_nm,lambdaMax_nm,levels,sampled_entries,filled_levels,filled_population_fraction,j_filled,j_total,filled_emission_fraction</span></code>;</p></li>
+<code class="docutils literal notranslate"><span class="pre">cell,species,lambdaMin_nm,lambdaMax_nm,levels,sampled_entries,filled_levels,filled_population_fraction,j_filled,j_total,filled_emission_fraction,fill_scale</span></code>;</p></li>
 <li><p>log at the end (<code class="docutils literal notranslate"><span class="pre">boltzmannFill</span></code>): per species and window the number of
 rows, the range of filled levels, the aggregate filled share
 <span class="math notranslate nohighlight">\(\sum j_{\mathrm{filled}}/\sum j_{\mathrm{total}}\)</span> and its

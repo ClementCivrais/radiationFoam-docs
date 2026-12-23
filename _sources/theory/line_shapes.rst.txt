@@ -193,6 +193,33 @@ overestimated the width of lines with a lumped lower level by
 :math:`g(l)/g_l`). The dsmcFoam escape factor (``spontaneousEmission``)
 uses the same full width since 2026-11-16.
 
+The convention was checked on 2026-12-22 against Laux et al. (2003),
+Eq. 1, the same expression of Griem (1964, p. 97) with the coefficient
+:math:`6.72\times10^{-16}` m, given there with the other Lorentzian
+widths as half widths at half maximum ("the Lorentzian HWHM is the sum
+of the Lorentzian HWHMs"): :math:`w_R` above is its full width. Eq. 1
+also has the terms of the perturbers in the ground state :math:`g`
+connected to :math:`l` or :math:`u` by a dipole transition
+(:math:`\lambda_{lg} f_{gl}\sqrt{g_g/g_l}\,n_g` and
+:math:`\lambda_{ug} f_{gu}\sqrt{g_g/g_u}\,n_g`); the code keeps the
+line's own term only. Other forms in use give narrower lines:
+
+* the resonance width of the handbook of Drake (2006), the form of Ali
+  and Griem (1965) (half width
+  :math:`4.3\times10^{-16}\,\lambda^2\lambda_r f_r N` m in SI units, as
+  quoted by Zhang et al. 2026, arXiv:2604.11856, Eq. 33), is 0.64 of
+  :math:`w_R` (:math:`4.3/6.72`);
+* NEQAIR and the verified version of the code (``docs/RADIATION_SPEC.md``
+  3.1, item 5) take :math:`1.03\times10^{-11}\sqrt{g_u/g_l}\,\lambda_0^5
+  A_{ul} n_l` as the full width: 0.51 of :math:`w_R` (their coefficient
+  is about the half-width coefficient :math:`3/(32\pi^3 c) =
+  1.009\times10^{-11}` of the formula above).
+
+The resonance width matters only for lines whose lower level holds a
+large share of a dense radiator (the resonance lines, e.g. the N I
+119.96 nm and O I 130.2 nm triplets in a cold, dense gas); the other
+widths dominate elsewhere.
+
 van der Waals width
 ~~~~~~~~~~~~~~~~~~~
 
@@ -244,18 +271,49 @@ cm\ :sup:`-3` = :math:`10^{22}` m\ :sup:`-3` and one Angstrom is
   (Appendix A, Tables A-1 to A-4), whose primary sources are Griem
   (1974), Wilson and Nicolet (1967) or Johnston's least-squares fit
   (Eq. 3.16, p. 59); the data file keeps the table, page and source of
-  each value (``database/SOURCES.md``, entry Johnston2006). Lines without
-  a Johnston value, and every N II and O II line, carry
-  :math:`s = 0`: they have no Stark broadening.
+  each value (``database/SOURCES.md``, entry Johnston2006). Since
+  2026-11-16 every other line takes a measured width of Konjevic et al.
+  (2002) or an estimate (Johnston's Eq. 3.16 for N I and O I, Dimitrijevic
+  and Konjevic 1987 Eq. 2 for N II and O II; ``database/README.md``,
+  "Stark widths of the other lines"): every N I and O I line has a width,
+  and 728 of the 750 N II and 2087 of the 2090 O II lines; the other 25
+  (ion lines between low-lying levels, where the estimate does not apply)
+  carry :math:`s = 0` and have no Stark broadening.
 * **Exponent.** Johnston gives :math:`n_S = 1/3` for most N and O lines
   (Park 1982, as quoted by Johnston); the tutorials use
-  ``starkExponent 0.33``. The entry is required and applies to every
-  line of the species.
+  ``starkExponent 0.33``, the database species files 0.33 for the neutral
+  atoms and -0.5 for the ions (the :math:`T^{-1/2}` law of Dimitrijevic
+  and Konjevic 1987). The entry is required and applies to every line of
+  the species.
+* **Density exponent.** A line whose column 8 of the file is
+  :math:`p > 0` has the density law
+  :math:`(n_e/10^{16}\,\mathrm{cm^{-3}})^{p}` in place of the linear one
+  (since 2026-11-28): the linear Stark effect of the hydrogenic spectra,
+  every line of ``H_I.dat`` (widths of Gigosos and Cardenoso 1996 as
+  parameterised by Cruden 2012, Eq. 4, the tables of Vidal, Cooper and
+  Smith 1973, or the quasi-static :math:`n_e^{2/3}` estimate) and of
+  ``He_II.dat`` (since 2026-12-02; the H I widths scaled, a FLAG of the
+  database), source per line in the file:
+
+  .. math::
+
+     w_S = 2\,s\,\left(\frac{n_e}{10^{22}\ \mathrm{m^{-3}}}\right)^{p}
+           \left(\frac{T_e}{10^{4}}\right)^{n_S} 10^{-10}
+     \quad [\mathrm{m}].
+
+  :math:`p = 0` (every line of the other files) keeps the linear law, bit
+  for bit.
 * **Electron temperature.** :math:`T_e` is the electron temperature of
   the cell state; when the cell state gives none (:math:`T_e \le 0`) the
   population model supplies one (``electronTemperature``, the
   temperature of the population model, see :doc:`/theory/populations`).
-  :math:`n_e = 0` gives :math:`w_S = 0`.
+  :math:`n_e = 0` gives :math:`w_S = 0`, and so does :math:`T_e = 0`
+  (no electron temperature from the cell or the population model) when
+  :math:`n_S \ne 0`: the :math:`T \to 0` limit for :math:`n_S > 0`, and
+  for the ions (:math:`n_S = -1/2`) no width instead of the division by
+  zero that stopped the run (floating-point trap) before 2026-12-22.
+  With :math:`n_S = 0` (H, He\ :sup:`+`) the width does not depend on
+  :math:`T_e`.
 
 Total Lorentz width
 ~~~~~~~~~~~~~~~~~~~
@@ -404,9 +462,30 @@ difference of the tail integrals directly preserves weak far-wing bins.
 
 Each profile is normalised over the chosen half-extent :math:`D` before
 intersection with the spectral window. Atomic lines use ``lineWingExtent``
-(default 1000 Voigt widths, or ``none`` for unbounded wings). Molecular
+(default 1000 Voigt widths, or ``none`` for unbounded wings), at most
+:math:`\lambda_0/2` (since 2026-12-22):
+:math:`D=\min(\mathrm{lineWingExtent}\,w_V,\ \lambda_0/2)`. Molecular
 lines use :math:`D=25w_V`. For a pure Lorentzian, the fraction beyond
 25 widths is :math:`1-(2/\pi)\arctan(50)\simeq 0.013`.
+
+The bound :math:`\lambda_0/2` keeps the Lorentz wing of the impact
+approximation within a detuning of the line frequency itself (the blue end
+of the footprint is then :math:`\nu = 2\nu_0`); the impact profile has no
+meaning beyond, and its far wing does not fall to zero. It binds only for
+lines with :math:`1000\,w_V > \lambda_0/2`, i.e. :math:`w_V > 5\times10^{-4}
+\lambda_0`: hydrogenic lines at high electron density and the far-infrared
+lines between high shells. For H I at 15 000 K, :math:`n = 2.4\times10^{23}`
+m\ :sup:`-3`, :math:`n_e = 10^{20}` m\ :sup:`-3`, the lines of
+:math:`\lambda_0` = 69-338 um between the shells n = 11-20 have resonance
+and Stark widths of 0.04 to 1.1 :math:`\lambda_0`; without the bound their
+wings put a flat absorption of 17.9 m\ :sup:`-1` over the whole ultraviolet
+and visible (0.92 of :math:`\int\kappa\,d\lambda` over 380-700 nm, about
+100 times the bound-free continuum there; its emission over absorption is
+:math:`B_\lambda(\lambda_0, T)`, 2e-11 of :math:`B_\lambda` at 550 nm), and
+since their net absorption is 0.3-1.4 % of
+the absorption (:math:`h\nu_0/kT`), it followed the 0.1-0.5 % sampling
+noise of DSMC populations (cellDistribution: 1.48 times the absorption of
+the populations; robustness check, part 7).
 
 Placement on the spectral grid
 ------------------------------
@@ -461,8 +540,24 @@ emission) are conserved, but a resolved spectrum needs
 References
 ----------
 
-* Griem, H. R. (1964), cited through Laux (1993), Eq. 4.20 (resonance
-  width); the full reference is not held in the repository.
+* Ali, A. W. and Griem, H. R. (1965). Theory of resonance broadening of
+  spectral lines by atom-atom impacts. *Phys. Rev.* 140, A1044 (named as
+  the origin of the handbook form; not held in the repository, citation
+  not checked on this machine).
+* Drake, G. W. F. (ed.) (2006). *Springer Handbook of Atomic, Molecular,
+  and Optical Physics*. Springer, New York; cited through Zhang et al.
+  (2026).
+* Griem, H. R. (1964), cited through Laux (1993), Eq. 4.20 and Laux et
+  al. (2003), Eq. 1 (resonance width); the full reference is not held in
+  the repository.
+* Laux, C. O., Spence, T. G., Kruger, C. H. and Zare, R. N. (2003).
+  Optical diagnostics of atmospheric pressure air plasmas. *Plasma
+  Sources Sci. Technol.* 12, 125-138. DOI: 10.1088/0963-0252/12/2/301
+  (author copy https://web.stanford.edu/group/Zarelab/publinks/zarepub702.pdf).
+* Zhang, Y., Hong, Q., Wang, X. and Sun, Q. (2026). RAPRAL V1.0:
+  radiation prediction using ray tracing and line-by-line methods for
+  hypersonic air flows. arXiv:2604.11856 (preprint), Eq. 33: the
+  resonance half width after Drake (2006).
 * Griem, H. R. (1974). *Spectral Line Broadening by Plasmas*. Academic
   Press, New York and London.
 * Johnston, C. O. (2006). *Nonequilibrium Shock-Layer Radiative Heating
@@ -480,6 +575,11 @@ References
   doi:10.1016/0022-4073(77)90161-3
 * Park, C. (1982), quoted by Johnston (2006) for the Stark exponent 1/3;
   the full reference is not held in the repository.
+* The sources of the Stark widths of the data files besides Johnston
+  (2006): Konjevic et al. (2002), Dimitrijevic and Konjevic (1987),
+  Gigosos and Cardenoso (1996), Cruden (2012), Vidal, Cooper and Smith
+  (1973): ``src/radiation/database/SOURCES.md`` (one entry per key, full
+  references and retrieval records).
 * Whiting, E. E. (1968). An empirical approximation to the Voigt
   profile. *Journal of Quantitative Spectroscopy and Radiative Transfer*,
   8(6), 1379-1384. doi:10.1016/0022-4073(68)90081-2
